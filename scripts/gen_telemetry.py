@@ -6,21 +6,28 @@ Outputs (written to ../assets):
   languages.svg  - top languages by code size across public, non-fork repos
   activity.svg   - 52-week contribution heatmap
 
-Env:
+Env (used as defaults, overridable by flags):
   GH_TOKEN       - token for api.github.com (the Actions GITHUB_TOKEN is enough)
   PROFILE_LOGIN  - GitHub login (default: Sana-oss)
-Run with --placeholder (or without GH_TOKEN) to write "sync pending" images.
+Run with --placeholder (or without a token) to write "sync pending" images.
 """
+import argparse
 import datetime
 import html
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
+from typing import NoReturn
 
-LOGIN = os.environ.get("PROFILE_LOGIN", "Sana-oss")
-TOKEN = os.environ.get("GH_TOKEN")
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
+DEFAULT_OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
+
+MAX_ATTEMPTS = 3
+RETRY_BASE = 2  # seconds; doubled after each failed attempt
+TIMEOUT = 30
+RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 
 BG, PANEL, MUTED, TEXT = "#0a0e17", "#111a2a", "#8A9BB5", "#E6F1FF"
 CYAN, MAGENTA, GREEN, AMBER = "#00F2FF", "#FF2BD6", "#00FF41", "#FFB000"
@@ -43,7 +50,7 @@ query($login:String!){
       totalCommitContributions
       contributionCalendar{
         totalContributions
-        weeks{contributionDays{contributionCount}}
+        weeks{contributionDays{weekday contributionCount}}
       }
     }
   }
@@ -51,29 +58,76 @@ query($login:String!){
 """
 
 
-def fetch():
-    body = json.dumps({"query": QUERY, "variables": {"login": LOGIN}}).encode()
-    req = urllib.request.Request(
-        "https://api.github.com/graphql",
-        data=body,
-        headers={
-            "Authorization": "bearer " + TOKEN,
-            "Content-Type": "application/json",
-            "User-Agent": "profile-telemetry",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=30) as r:
-        payload = json.load(r)
-    if payload.get("errors"):
-        raise SystemExit("GraphQL error: %s" % payload["errors"])
-    return payload["data"]["user"]
+def die(message: str) -> NoReturn:
+    """Exit with a readable message instead of a traceback."""
+    raise SystemExit("gen_telemetry: " + str(message))
 
 
-def esc(s):
+def backoff(attempt: int, reason: str, retry_after: str | None = None) -> None:
+    delay = RETRY_BASE * (2 ** (attempt - 1))
+    if retry_after and retry_after.isdigit():
+        delay = max(delay, int(retry_after))
+    delay = min(delay, 60)  # never stall an Actions job for an hour
+    print("gen_telemetry: %s; retrying in %ds (attempt %d/%d)"
+          % (reason, delay, attempt, MAX_ATTEMPTS), file=sys.stderr)
+    time.sleep(delay)
+
+
+def fetch(login: str, token: str) -> dict:
+    body = json.dumps({"query": QUERY, "variables": {"login": login}}).encode()
+    headers = {
+        "Authorization": "bearer " + token,
+        "Content-Type": "application/json",
+        "User-Agent": "profile-telemetry",
+    }
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        retry_after = None
+        req = urllib.request.Request("https://api.github.com/graphql", data=body, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                payload = json.load(r)
+            if not isinstance(payload, dict):
+                raise ValueError("expected a JSON object")
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", "replace").strip()[:300]
+            exc.close()
+            if exc.code not in RETRYABLE_STATUS:
+                die("GitHub API returned HTTP %d%s"
+                    % (exc.code, ": " + detail if detail else ""))
+            reason = "GitHub API returned HTTP %d" % exc.code
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+        except OSError as exc:  # network/timeout failures (URLError is an OSError)
+            reason = "could not reach GitHub API: %s" % exc
+        except ValueError as exc:
+            reason = "GitHub API returned invalid JSON: %s" % exc
+
+        else:
+            errors = payload.get("errors") or []
+            if errors:
+                messages = "; ".join(
+                    e.get("message", str(e)) if isinstance(e, dict) else str(e)
+                    for e in errors
+                )
+                if "rate limit" in messages.lower() and attempt < MAX_ATTEMPTS:
+                    reason = "GitHub GraphQL rate limit: " + messages
+                else:
+                    die("GitHub GraphQL error: " + messages)
+            else:
+                try:
+                    return payload["data"]["user"]
+                except (KeyError, TypeError):
+                    die("unexpected GitHub API response: missing data.user")
+
+        if attempt == MAX_ATTEMPTS:
+            die("%s (gave up after %d attempts)" % (reason, MAX_ATTEMPTS))
+        backoff(attempt, reason, retry_after)
+
+
+def esc(s: object) -> str:
     return html.escape(str(s), quote=True)
 
 
-def wrap(w, h, title, desc, body):
+def wrap(w: int, h: int, title: str, desc: str, body: str) -> str:
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" '
         'role="img" aria-labelledby="t d">\n'
@@ -84,13 +138,13 @@ def wrap(w, h, title, desc, body):
     ) % (w, h, w, h, esc(title), esc(desc), w, h, BG, w - 1, h - 1, body)
 
 
-def stamp(ok):
+def stamp(ok: bool) -> str:
     if ok:
         return datetime.datetime.now(datetime.timezone.utc).strftime("SYNCED %Y-%m-%d UTC")
     return "SYNC PENDING - FIRST RUN OF THE TELEMETRY ACTION UPDATES THIS"
 
 
-def telemetry_svg(u):
+def telemetry_svg(u: dict | None, login: str) -> str:
     if u:
         cc = u["contributionsCollection"]
         stars = sum(n["stargazerCount"] for n in u["repositories"]["nodes"])
@@ -119,11 +173,11 @@ def telemetry_svg(u):
         )
     parts.append('    <text x="30" y="166" font-size="11" letter-spacing="1" fill="%s">%s</text>\n' % (MUTED, esc(stamp(bool(u)))))
     parts.append("  </g>\n")
-    desc = "Stat tiles for %s: commits in the last year, merged pull requests, issues, stars, public repos, followers." % LOGIN
+    desc = "Stat tiles for %s: commits in the last year, merged pull requests, issues, stars, public repos, followers." % login
     return wrap(900, 180, "Live telemetry", desc, "".join(parts))
 
 
-def languages_svg(u):
+def languages_svg(u: dict | None, login: str) -> str:
     palette = [CYAN, MAGENTA, GREEN, AMBER, MUTED]
     rows = []
     if u:
@@ -151,22 +205,29 @@ def languages_svg(u):
         )
     parts.append('    <text x="30" y="%d" font-size="11" letter-spacing="1" fill="%s">%s</text>\n' % (h - 12, MUTED, esc(stamp(bool(u)))))
     parts.append("  </g>\n")
-    desc = "Top programming languages by code size in public repositories of %s." % LOGIN
+    desc = "Top programming languages by code size in public repositories of %s." % login
     return wrap(900, h, "Top languages", desc, "".join(parts))
 
 
-def activity_svg(u):
+def activity_svg(u: dict | None, login: str) -> str:
     cell, gap, x0, y0 = 11, 3, 79, 56
     weeks = []
     total = None
     if u:
         cal = u["contributionsCollection"]["contributionCalendar"]
-        weeks = [[d["contributionCount"] for d in w["contributionDays"]] for w in cal["weeks"]]
+        # GraphQL returns partial first/last weeks, so place each day at its
+        # real weekday index (0=Sun..6=Sat) instead of enumerating the days.
+        weeks = []
+        for w in cal["weeks"]:
+            week = [0] * 7
+            for d in w["contributionDays"]:
+                week[d["weekday"]] = d["contributionCount"]
+            weeks.append(week)
         total = cal["totalContributions"]
     mx = max([c for w in weeks for c in w] + [1])
     ramp = ["#0f1c2e", "#0e3a40", "#0a7f8a", "#00c6d4", CYAN]
 
-    def level(c):
+    def level(c: int) -> int:
         if c <= 0:
             return 0
         return min(4, 1 + int(3.999 * c / mx))
@@ -182,19 +243,50 @@ def activity_svg(u):
     label = "%d CONTRIBUTIONS IN THE LAST YEAR  |  %s" % (total, stamp(True)) if total is not None else stamp(False)
     parts.append('    <text x="30" y="%d" font-size="11" letter-spacing="1" fill="%s">%s</text>\n' % (y0 + 7 * (cell + gap) + 18, MUTED, esc(label)))
     parts.append("  </g>\n")
-    desc = "Heatmap of daily contributions by %s over the last year." % LOGIN
+    desc = "Heatmap of daily contributions by %s over the last year." % login
     return wrap(900, y0 + 7 * (cell + gap) + 34, "Contribution activity", desc, "".join(parts))
 
 
-def main():
-    placeholder = "--placeholder" in sys.argv or not TOKEN
-    u = None if placeholder else fetch()
-    os.makedirs(OUT, exist_ok=True)
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Generate GitHub telemetry SVGs for a profile README."
+    )
+    parser.add_argument(
+        "--login", default=os.environ.get("PROFILE_LOGIN", "Sana-oss"),
+        help="GitHub login to report on (env: PROFILE_LOGIN)",
+    )
+    parser.add_argument(
+        "--token", default=os.environ.get("GH_TOKEN"),
+        help="GitHub API token (env: GH_TOKEN); without one, placeholders are written",
+    )
+    parser.add_argument(
+        "--out", default=DEFAULT_OUT,
+        help="output directory for the SVGs (default: repository assets/)",
+    )
+    parser.add_argument(
+        "--placeholder", action="store_true",
+        help="write 'sync pending' SVGs without calling the API",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    placeholder = args.placeholder or not args.token
+    u = None if placeholder else fetch(args.login, args.token)
+    try:
+        os.makedirs(args.out, exist_ok=True)
+    except OSError as exc:
+        die("could not create output directory %s: %s" % (args.out, exc))
     for name, fn in (("telemetry.svg", telemetry_svg), ("languages.svg", languages_svg), ("activity.svg", activity_svg)):
-        with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
-            f.write(fn(u))
+        try:
+            with open(os.path.join(args.out, name), "w", encoding="utf-8") as f:
+                f.write(fn(u, args.login))
+        except OSError as exc:
+            die("could not write %s: %s" % (name, exc))
     print("wrote 3 SVGs (%s)" % ("placeholder" if placeholder else "live data"))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

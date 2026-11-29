@@ -1,0 +1,233 @@
+"""Unit tests for gen_telemetry.py. Run with: python -m unittest discover -s scripts"""
+
+import io
+import os
+import sys
+import tempfile
+import unittest
+import urllib.error
+import xml.etree.ElementTree as ET
+from email.message import Message
+from unittest.mock import patch
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_telemetry as gt  # noqa: E402
+
+
+GOOD = b'{"data":{"user":{"login":"Sana-oss"}}}'
+
+SAMPLE_USER = {
+    "followers": {"totalCount": 2},
+    "pullRequests": {"totalCount": 4},
+    "issues": {"totalCount": 3},
+    "repositories": {
+        "totalCount": 2,
+        "nodes": [
+            {"stargazerCount": 5, "languages": {"edges": [
+                {"size": 300, "node": {"name": "JavaScript"}},
+                {"size": 100, "node": {"name": "CSS"}},
+            ]}},
+            {"stargazerCount": 0, "languages": {"edges": [
+                {"size": 100, "node": {"name": "HTML"}},
+            ]}},
+        ],
+    },
+    "contributionsCollection": {
+        "totalCommitContributions": 42,
+        "contributionCalendar": {
+            "totalContributions": 25,
+            "weeks": [
+                {"contributionDays": [
+                    {"weekday": 5, "contributionCount": 3},
+                    {"weekday": 6, "contributionCount": 1},
+                ]},
+                {"contributionDays": [
+                    {"weekday": i, "contributionCount": i} for i in range(7)
+                ]},
+            ],
+        },
+    },
+}
+
+
+class FakeResponse:
+    def __init__(self, data: bytes) -> None:
+        self.data = data
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def read(self) -> bytes:
+        return self.data
+
+
+def http_error(code: int, body: bytes = b"", retry_after: str | None = None):
+    headers = Message()
+    if retry_after:
+        headers["Retry-After"] = retry_after
+    return urllib.error.HTTPError(
+        "https://api.github.com/graphql", code, "error", headers, io.BytesIO(body)
+    )
+
+
+class QueryTests(unittest.TestCase):
+    def test_query_requests_weekday(self):
+        self.assertIn("weekday contributionCount", gt.QUERY)
+
+
+class SvgTests(unittest.TestCase):
+    def test_telemetry_tiles_and_placeholder(self):
+        live = gt.telemetry_svg(SAMPLE_USER, "Sana-oss")
+        for value in ("42", "4", "3", "5", "2"):
+            self.assertIn(">%s</text>" % value, live)
+        self.assertIn("Sana-oss", live)
+
+        pending = gt.telemetry_svg(None, "Sana-oss")
+        self.assertIn("SYNC PENDING", pending)
+        self.assertIn(">--</text>", pending)
+
+    def test_languages_percentages(self):
+        svg = gt.languages_svg(SAMPLE_USER, "Sana-oss")
+        self.assertIn("JAVASCRIPT", svg)
+        self.assertIn("60.0%", svg)
+        self.assertIn("20.0%", svg)
+
+    def test_activity_aligns_partial_weeks_by_weekday(self):
+        svg = gt.activity_svg(SAMPLE_USER, "Sana-oss")
+        cells = [
+            (int(x), int(y), fill)
+            for x, y, fill in __import__("re").findall(
+                r'<rect x="(\d+)" y="(\d+)" width="11" height="11" rx="2" fill="(#[0-9a-fA-F]{6})"/>',
+                svg,
+            )
+        ]
+        self.assertEqual(len(cells), 14)
+        first = [fill for x, y, fill in cells if x == 79]
+        self.assertEqual(len(first), 7)
+        self.assertEqual(first[:5], ["#0f1c2e"] * 5)
+        self.assertEqual(first[5], "#0a7f8a")  # Fri, count 3
+        self.assertEqual(first[6], "#0e3a40")  # Sat, count 1
+        second = [fill for x, y, fill in cells if x == 93]
+        self.assertEqual(second[0], "#0f1c2e")
+        self.assertEqual(second[-1], "#00F2FF")
+
+    def test_placeholder_activity_is_52_weeks(self):
+        svg = gt.activity_svg(None, "Sana-oss")
+        self.assertEqual(svg.count('width="11" height="11"'), 52 * 7)
+        self.assertIn("SYNC PENDING", svg)
+
+    def test_all_svgs_are_well_formed_xml(self):
+        for user in (None, SAMPLE_USER):
+            for fn in (gt.telemetry_svg, gt.languages_svg, gt.activity_svg):
+                with self.subTest(user=bool(user), fn=fn.__name__):
+                    ET.fromstring(fn(user, "Sana-oss"))
+
+    def test_escapes_login_and_special_characters(self):
+        svg = gt.telemetry_svg(None, '<script>"x"</script>')
+        self.assertNotIn("<script>", svg)
+        self.assertIn("&lt;script&gt;", svg)
+
+
+class FetchTests(unittest.TestCase):
+    def setUp(self):
+        self.sleep_patcher = patch.object(gt.time, "sleep")
+        self.sleep = self.sleep_patcher.start()
+        self.addCleanup(self.sleep_patcher.stop)
+
+    def test_retries_transient_http_error(self):
+        effects = [http_error(503), http_error(503), FakeResponse(GOOD)]
+        with patch.object(gt.urllib.request, "urlopen", side_effect=effects) as call:
+            user = gt.fetch("Sana-oss", "token")
+        self.assertEqual(user, {"login": "Sana-oss"})
+        self.assertEqual(call.call_count, 3)
+        self.assertEqual(self.sleep.call_count, 2)
+
+    def test_honors_and_caps_retry_after(self):
+        effects = [http_error(429, retry_after="3600"), FakeResponse(GOOD)]
+        with patch.object(gt.urllib.request, "urlopen", side_effect=effects):
+            gt.fetch("Sana-oss", "token")
+        self.assertEqual(self.sleep.call_args.args[0], 60)
+
+    def test_permanent_http_error_fails_fast(self):
+        with patch.object(gt.urllib.request, "urlopen",
+                          side_effect=http_error(401, b'{"message":"Bad credentials"}')) as call:
+            with self.assertRaises(SystemExit) as ctx:
+                gt.fetch("Sana-oss", "bad-token")
+        self.assertEqual(call.call_count, 1)
+        self.assertIn("HTTP 401", str(ctx.exception))
+        self.assertIn("Bad credentials", str(ctx.exception))
+
+    def test_retries_graphql_rate_limit(self):
+        effects = [FakeResponse(b'{"errors":[{"message":"API rate limit exceeded"}]}'),
+                   FakeResponse(GOOD)]
+        with patch.object(gt.urllib.request, "urlopen", side_effect=effects) as call:
+            self.assertEqual(gt.fetch("Sana-oss", "token"), {"login": "Sana-oss"})
+        self.assertEqual(call.call_count, 2)
+
+    def test_retries_network_error(self):
+        effects = [OSError("DNS fail"), FakeResponse(GOOD)]
+        with patch.object(gt.urllib.request, "urlopen", side_effect=effects) as call:
+            self.assertEqual(gt.fetch("Sana-oss", "token"), {"login": "Sana-oss"})
+        self.assertEqual(call.call_count, 2)
+
+    def test_gives_up_after_max_attempts(self):
+        effects = [OSError("down")] * gt.MAX_ATTEMPTS
+        with patch.object(gt.urllib.request, "urlopen", side_effect=effects) as call:
+            with self.assertRaises(SystemExit) as ctx:
+                gt.fetch("Sana-oss", "token")
+        self.assertEqual(call.call_count, gt.MAX_ATTEMPTS)
+        self.assertIn("gave up after 3 attempts", str(ctx.exception))
+
+    def test_rejects_bad_payload(self):
+        with patch.object(gt.urllib.request, "urlopen",
+                          side_effect=[FakeResponse(b'{"data":{}}')]):
+            with self.assertRaises(SystemExit) as ctx:
+                gt.fetch("Sana-oss", "token")
+        self.assertIn("missing data.user", str(ctx.exception))
+
+
+class CliTests(unittest.TestCase):
+    def test_flags_override_env_defaults(self):
+        with patch.dict(os.environ, {"PROFILE_LOGIN": "env-login", "GH_TOKEN": "env-token"}):
+            args = gt.build_parser().parse_args(
+                ["--login", "flag-login", "--token", "flag-token",
+                 "--out", "somewhere", "--placeholder"]
+            )
+        self.assertEqual((args.login, args.token, args.out, args.placeholder),
+                         ("flag-login", "flag-token", "somewhere", True))
+
+    def test_env_defaults(self):
+        with patch.dict(os.environ, {"PROFILE_LOGIN": "env-login", "GH_TOKEN": "env-token"}):
+            args = gt.build_parser().parse_args([])
+        self.assertEqual((args.login, args.token), ("env-login", "env-token"))
+        self.assertFalse(args.placeholder)
+        self.assertEqual(args.out, gt.DEFAULT_OUT)
+
+    def test_main_writes_svgs_with_live_data(self):
+        with tempfile.TemporaryDirectory() as out:
+            with patch.object(gt, "fetch", return_value=SAMPLE_USER) as fetch:
+                self.assertEqual(
+                    gt.main(["--login", "cli-login", "--token", "cli-token", "--out", out]), 0
+                )
+            fetch.assert_called_once_with("cli-login", "cli-token")
+            self.assertEqual(
+                sorted(os.listdir(out)),
+                ["activity.svg", "languages.svg", "telemetry.svg"],
+            )
+            with open(os.path.join(out, "telemetry.svg"), encoding="utf-8") as f:
+                self.assertIn("cli-login", f.read())
+
+    def test_main_uses_placeholders_without_token(self):
+        with tempfile.TemporaryDirectory() as out:
+            with patch.dict(os.environ, {}, clear=True):
+                with patch.object(gt, "fetch", side_effect=AssertionError("API called")):
+                    self.assertEqual(gt.main(["--out", out]), 0)
+            with open(os.path.join(out, "telemetry.svg"), encoding="utf-8") as f:
+                self.assertIn("SYNC PENDING", f.read())
+
+
+if __name__ == "__main__":
+    unittest.main()
