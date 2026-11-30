@@ -16,6 +16,7 @@ import datetime
 import html
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -33,14 +34,32 @@ BG, PANEL, MUTED, TEXT = "#0a0e17", "#111a2a", "#8A9BB5", "#E6F1FF"
 CYAN, MAGENTA, GREEN, AMBER = "#00F2FF", "#FF2BD6", "#00FF41", "#FFB000"
 FONT = "'Courier New', ui-monospace, Menlo, Consolas, monospace"
 
+# (label, color) for each telemetry tile, in render order.
+TILES = (
+    ("COMMITS / YR", CYAN),
+    ("PRS OPENED / YR", MAGENTA),
+    ("ISSUES / YR", GREEN),
+    ("STARS", AMBER),
+    ("PUBLIC REPOS", CYAN),
+    ("FOLLOWERS", MAGENTA),
+)
+
+# SVG layout in user units.
+SVG_W = 900
+TILE_W, TILE_H = 130, 86
+TILE_X0, TILE_STEP, TILE_Y = 30, 142, 52
+TILE_VALUE_Y, TILE_LABEL_Y, TILE_STAMP_Y = 100, 124, 166
+TELEMETRY_H = 180
+HEAT_CELL, HEAT_GAP, HEAT_X0, HEAT_Y0 = 11, 3, 79, 56
+LANG_X0, LANG_BAR_W, LANG_BAR_H, LANG_ROW_H, LANG_TOP = 210, 480, 18, 34, 56
+
 QUERY = """
-query($login:String!){
+query($login:String!,$cursor:String){
   user(login:$login){
     followers{totalCount}
-    pullRequests(states:MERGED){totalCount}
-    issues{totalCount}
-    repositories(ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC,first:100){
+    repositories(ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC,first:100,after:$cursor){
       totalCount
+      pageInfo{hasNextPage endCursor}
       nodes{
         stargazerCount
         languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}
@@ -48,6 +67,8 @@ query($login:String!){
     }
     contributionsCollection{
       totalCommitContributions
+      totalPullRequestContributions
+      totalIssueContributions
       contributionCalendar{
         totalContributions
         weeks{contributionDays{weekday contributionCount}}
@@ -73,8 +94,8 @@ def backoff(attempt: int, reason: str, retry_after: str | None = None) -> None:
     time.sleep(delay)
 
 
-def fetch(login: str, token: str) -> dict:
-    body = json.dumps({"query": QUERY, "variables": {"login": login}}).encode()
+def graphql(body: bytes, token: str) -> dict:
+    """POST one GraphQL request, retrying transient failures."""
     headers = {
         "Authorization": "bearer " + token,
         "Content-Type": "application/json",
@@ -123,6 +144,35 @@ def fetch(login: str, token: str) -> dict:
         backoff(attempt, reason, retry_after)
 
 
+def fetch(login: str, token: str) -> dict:
+    """Fetch the profile, following repository pagination to the last page."""
+    cursor: str | None = None
+    nodes: list[dict] = []
+    user: dict | None = None
+    while True:
+        body = json.dumps(
+            {"query": QUERY, "variables": {"login": login, "cursor": cursor}}
+        ).encode()
+        page_user = graphql(body, token)
+        if user is None:
+            user = page_user
+        repos = page_user.get("repositories") or {}
+        nodes.extend(repos.get("nodes") or [])
+        info = repos.get("pageInfo") or {}
+        cursor = info.get("endCursor") if info.get("hasNextPage") else None
+        if not cursor:
+            break
+
+    assert user is not None
+    if "repositories" in user:
+        user["repositories"]["nodes"] = nodes
+        total = user["repositories"].get("totalCount")
+        if total is not None and len(nodes) != total:
+            print("gen_telemetry: warning: fetched %d of %d repositories"
+                  % (len(nodes), total), file=sys.stderr)
+    return user
+
+
 def esc(s: object) -> str:
     return html.escape(str(s), quote=True)
 
@@ -138,6 +188,14 @@ def wrap(w: int, h: int, title: str, desc: str, body: str) -> str:
     ) % (w, h, w, h, esc(title), esc(desc), w, h, BG, w - 1, h - 1, body)
 
 
+STAMP_RE = re.compile(r"SYNCED \d{4}-\d{2}-\d{2} UTC|SYNC PENDING[^<]*")
+
+
+def strip_stamp(svg: str) -> str:
+    """Normalize the sync line so a changed date alone is not a real diff."""
+    return STAMP_RE.sub("<stamp>", svg)
+
+
 def stamp(ok: bool) -> str:
     if ok:
         return datetime.datetime.now(datetime.timezone.utc).strftime("SYNCED %Y-%m-%d UTC")
@@ -147,34 +205,35 @@ def stamp(ok: bool) -> str:
 def telemetry_svg(u: dict | None, login: str) -> str:
     if u:
         cc = u["contributionsCollection"]
-        stars = sum(n["stargazerCount"] for n in u["repositories"]["nodes"])
-        vals = [
-            (cc["totalCommitContributions"], "COMMITS / YR", CYAN),
-            (u["pullRequests"]["totalCount"], "PRS MERGED", MAGENTA),
-            (u["issues"]["totalCount"], "ISSUES", GREEN),
-            (stars, "STARS", AMBER),
-            (u["repositories"]["totalCount"], "PUBLIC REPOS", CYAN),
-            (u["followers"]["totalCount"], "FOLLOWERS", MAGENTA),
-        ]
+        values = (
+            cc["totalCommitContributions"],
+            cc["totalPullRequestContributions"],
+            cc["totalIssueContributions"],
+            sum(n["stargazerCount"] for n in u["repositories"]["nodes"]),
+            u["repositories"]["totalCount"],
+            u["followers"]["totalCount"],
+        )
     else:
-        labels = [("COMMITS / YR", CYAN), ("PRS MERGED", MAGENTA), ("ISSUES", GREEN),
-                  ("STARS", AMBER), ("PUBLIC REPOS", CYAN), ("FOLLOWERS", MAGENTA)]
-        vals = [("--", l, c) for l, c in labels]
+        values = ("--",) * len(TILES)
+    vals = [(v, label, color) for v, (label, color) in zip(values, TILES)]
     parts = ['  <g font-family="%s">\n' % FONT,
              '    <text x="30" y="34" font-size="14" letter-spacing="3" fill="%s">// LIVE TELEMETRY</text>\n' % MUTED]
     for i, (v, label, color) in enumerate(vals):
-        x = 30 + i * 142
+        x = TILE_X0 + i * TILE_STEP
+        cx = x + TILE_W // 2
         parts.append(
-            '    <rect x="%d" y="52" width="130" height="86" rx="6" fill="%s"/>\n'
-            '    <rect x="%d" y="52" width="130" height="3" fill="%s"/>\n'
-            '    <text x="%d" y="100" font-size="30" font-weight="700" text-anchor="middle" fill="%s">%s</text>\n'
-            '    <text x="%d" y="124" font-size="11" letter-spacing="1" text-anchor="middle" fill="%s">%s</text>\n'
-            % (x, PANEL, x, color, x + 65, TEXT, esc(v), x + 65, MUTED, esc(label))
+            '    <rect x="%d" y="%d" width="%d" height="%d" rx="6" fill="%s"/>\n'
+            '    <rect x="%d" y="%d" width="%d" height="3" fill="%s"/>\n'
+            '    <text x="%d" y="%d" font-size="30" font-weight="700" text-anchor="middle" fill="%s">%s</text>\n'
+            '    <text x="%d" y="%d" font-size="11" letter-spacing="1" text-anchor="middle" fill="%s">%s</text>\n'
+            % (x, TILE_Y, TILE_W, TILE_H, PANEL, x, TILE_Y, TILE_W, color,
+               cx, TILE_VALUE_Y, TEXT, esc(v), cx, TILE_LABEL_Y, MUTED, esc(label))
         )
-    parts.append('    <text x="30" y="166" font-size="11" letter-spacing="1" fill="%s">%s</text>\n' % (MUTED, esc(stamp(bool(u)))))
+    parts.append('    <text x="30" y="%d" font-size="11" letter-spacing="1" fill="%s">%s</text>\n'
+                 % (TILE_STAMP_Y, MUTED, esc(stamp(bool(u)))))
     parts.append("  </g>\n")
     desc = "Stat tiles for %s: commits in the last year, merged pull requests, issues, stars, public repos, followers." % login
-    return wrap(900, 180, "Live telemetry", desc, "".join(parts))
+    return wrap(SVG_W, TELEMETRY_H, "Live telemetry", desc, "".join(parts))
 
 
 def languages_svg(u: dict | None, login: str) -> str:
@@ -188,29 +247,31 @@ def languages_svg(u: dict | None, login: str) -> str:
         all_bytes = sum(totals.values()) or 1
         top = sorted(totals.items(), key=lambda kv: -kv[1])[:5]
         rows = [(n, 100.0 * b / all_bytes) for n, b in top]
-    h = 56 + max(len(rows), 1) * 34 + 28
+    h = LANG_TOP + max(len(rows), 1) * LANG_ROW_H + 28
     parts = ['  <g font-family="%s" font-size="14" letter-spacing="2">\n' % FONT,
              '    <text x="30" y="34" font-size="14" letter-spacing="3" fill="%s">// TOP LANGUAGES</text>\n' % MUTED]
     if not rows:
         parts.append('    <text x="30" y="80" fill="%s">SYNC PENDING</text>\n' % MUTED)
     for i, (name, pct) in enumerate(rows):
-        y = 56 + i * 34
+        y = LANG_TOP + i * LANG_ROW_H
         c = palette[i % len(palette)]
         parts.append(
             '    <text x="30" y="%d" fill="%s">%s</text>\n'
-            '    <rect x="210" y="%d" width="480" height="18" fill="%s"/>\n'
-            '    <rect x="210" y="%d" width="%.1f" height="18" fill="%s"/>\n'
-            '    <text x="710" y="%d" fill="%s">%.1f%%</text>\n'
-            % (y + 14, TEXT, esc(name.upper()), y, PANEL, y, 480 * pct / 100.0, c, y + 14, c, pct)
+            '    <rect x="%d" y="%d" width="%d" height="%d" fill="%s"/>\n'
+            '    <rect x="%d" y="%d" width="%.1f" height="%d" fill="%s"/>\n'
+            '    <text x="%d" y="%d" fill="%s">%.1f%%</text>\n'
+            % (y + 14, TEXT, esc(name.upper()), LANG_X0, y, LANG_BAR_W, LANG_BAR_H, PANEL,
+               LANG_X0, y, LANG_BAR_W * pct / 100.0, LANG_BAR_H, c,
+               LANG_X0 + LANG_BAR_W + 20, y + 14, c, pct)
         )
     parts.append('    <text x="30" y="%d" font-size="11" letter-spacing="1" fill="%s">%s</text>\n' % (h - 12, MUTED, esc(stamp(bool(u)))))
     parts.append("  </g>\n")
     desc = "Top programming languages by code size in public repositories of %s." % login
-    return wrap(900, h, "Top languages", desc, "".join(parts))
+    return wrap(SVG_W, h, "Top languages", desc, "".join(parts))
 
 
 def activity_svg(u: dict | None, login: str) -> str:
-    cell, gap, x0, y0 = 11, 3, 79, 56
+    cell, gap, x0, y0 = HEAT_CELL, HEAT_GAP, HEAT_X0, HEAT_Y0
     weeks = []
     total = None
     if u:
@@ -244,7 +305,7 @@ def activity_svg(u: dict | None, login: str) -> str:
     parts.append('    <text x="30" y="%d" font-size="11" letter-spacing="1" fill="%s">%s</text>\n' % (y0 + 7 * (cell + gap) + 18, MUTED, esc(label)))
     parts.append("  </g>\n")
     desc = "Heatmap of daily contributions by %s over the last year." % login
-    return wrap(900, y0 + 7 * (cell + gap) + 34, "Contribution activity", desc, "".join(parts))
+    return wrap(SVG_W, y0 + 7 * (cell + gap) + 34, "Contribution activity", desc, "".join(parts))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -278,13 +339,27 @@ def main(argv: list[str] | None = None) -> int:
         os.makedirs(args.out, exist_ok=True)
     except OSError as exc:
         die("could not create output directory %s: %s" % (args.out, exc))
+    written = 0
     for name, fn in (("telemetry.svg", telemetry_svg), ("languages.svg", languages_svg), ("activity.svg", activity_svg)):
+        path = os.path.join(args.out, name)
+        rendered = fn(u, args.login)
         try:
-            with open(os.path.join(args.out, name), "w", encoding="utf-8") as f:
-                f.write(fn(u, args.login))
+            with open(path, encoding="utf-8") as f:
+                existing = f.read()
+        except FileNotFoundError:
+            existing = None
+        except (OSError, UnicodeError) as exc:
+            die("could not read %s: %s" % (name, exc))
+        if existing is not None and strip_stamp(existing) == strip_stamp(rendered):
+            continue  # only the sync date changed - avoid a needless commit
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(rendered)
         except OSError as exc:
             die("could not write %s: %s" % (name, exc))
-    print("wrote 3 SVGs (%s)" % ("placeholder" if placeholder else "live data"))
+        written += 1
+    mode = "placeholder" if placeholder else "live data"
+    print("wrote %d of 3 SVGs (%s, %d unchanged)" % (written, mode, 3 - written))
     return 0
 
 

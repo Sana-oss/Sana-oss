@@ -1,7 +1,9 @@
 """Unit tests for gen_telemetry.py. Run with: python -m unittest discover -s scripts"""
 
 import io
+import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -18,8 +20,6 @@ GOOD = b'{"data":{"user":{"login":"Sana-oss"}}}'
 
 SAMPLE_USER = {
     "followers": {"totalCount": 2},
-    "pullRequests": {"totalCount": 4},
-    "issues": {"totalCount": 3},
     "repositories": {
         "totalCount": 2,
         "nodes": [
@@ -34,6 +34,8 @@ SAMPLE_USER = {
     },
     "contributionsCollection": {
         "totalCommitContributions": 42,
+        "totalPullRequestContributions": 7,
+        "totalIssueContributions": 3,
         "contributionCalendar": {
             "totalContributions": 25,
             "weeks": [
@@ -77,11 +79,33 @@ class QueryTests(unittest.TestCase):
     def test_query_requests_weekday(self):
         self.assertIn("weekday contributionCount", gt.QUERY)
 
+    def test_query_uses_scope_consistent_contribution_counts(self):
+        for field in ("totalCommitContributions", "totalPullRequestContributions",
+                      "totalIssueContributions"):
+            self.assertIn(field, gt.QUERY)
+        self.assertNotIn("pullRequests(states:MERGED)", gt.QUERY)
+        self.assertNotIn("issues{totalCount}", gt.QUERY)
+
+    def test_query_requests_repository_pagination(self):
+        self.assertIn("after:$cursor", gt.QUERY)
+        self.assertIn("pageInfo{hasNextPage endCursor}", gt.QUERY)
+
 
 class SvgTests(unittest.TestCase):
+    def test_tile_labels_shared_between_live_and_placeholder(self):
+        def labels(svg):
+            return re.findall(
+                r'font-size="11"[^>]*text-anchor="middle"[^>]*>([^<]+)</text>', svg
+            )
+
+        expected = [label for label, _ in gt.TILES]
+        self.assertEqual(len(expected), 6)
+        self.assertEqual(labels(gt.telemetry_svg(SAMPLE_USER, "Sana-oss")), expected)
+        self.assertEqual(labels(gt.telemetry_svg(None, "Sana-oss")), expected)
+
     def test_telemetry_tiles_and_placeholder(self):
         live = gt.telemetry_svg(SAMPLE_USER, "Sana-oss")
-        for value in ("42", "4", "3", "5", "2"):
+        for value in ("42", "7", "3", "5", "2"):
             self.assertIn(">%s</text>" % value, live)
         self.assertIn("Sana-oss", live)
 
@@ -99,7 +123,7 @@ class SvgTests(unittest.TestCase):
         svg = gt.activity_svg(SAMPLE_USER, "Sana-oss")
         cells = [
             (int(x), int(y), fill)
-            for x, y, fill in __import__("re").findall(
+            for x, y, fill in re.findall(
                 r'<rect x="(\d+)" y="(\d+)" width="11" height="11" rx="2" fill="(#[0-9a-fA-F]{6})"/>',
                 svg,
             )
@@ -131,6 +155,44 @@ class SvgTests(unittest.TestCase):
         self.assertIn("&lt;script&gt;", svg)
 
 
+class SyncTests(unittest.TestCase):
+    def test_strip_stamp_normalizes_date(self):
+        current = gt.telemetry_svg(SAMPLE_USER, "Sana-oss")
+        with patch.object(gt, "stamp", return_value="SYNCED 2099-01-01 UTC"):
+            older = gt.telemetry_svg(SAMPLE_USER, "Sana-oss")
+        self.assertNotEqual(current, older)
+        self.assertEqual(gt.strip_stamp(current), gt.strip_stamp(older))
+
+    def test_main_skips_write_when_only_stamp_changed(self):
+        args = ["--login", "Sana-oss", "--token", "t"]
+        with tempfile.TemporaryDirectory() as out:
+            with patch.object(gt, "fetch", return_value=SAMPLE_USER):
+                gt.main(args + ["--out", out])
+            path = os.path.join(out, "telemetry.svg")
+            with open(path, encoding="utf-8") as f:
+                before = f.read()
+            with patch.object(gt, "stamp", return_value="SYNCED 2099-01-01 UTC"):
+                with patch.object(gt, "fetch", return_value=SAMPLE_USER):
+                    gt.main(args + ["--out", out])
+            with open(path, encoding="utf-8") as f:
+                self.assertEqual(f.read(), before)
+
+    def test_main_rewrites_when_values_change(self):
+        args = ["--login", "Sana-oss", "--token", "t"]
+        with tempfile.TemporaryDirectory() as out:
+            with patch.object(gt, "fetch", return_value=SAMPLE_USER):
+                gt.main(args + ["--out", out])
+            path = os.path.join(out, "telemetry.svg")
+            with open(path, encoding="utf-8") as f:
+                before = f.read()
+            changed = dict(SAMPLE_USER)
+            changed["followers"] = {"totalCount": 99}
+            with patch.object(gt, "fetch", return_value=changed):
+                gt.main(args + ["--out", out])
+            with open(path, encoding="utf-8") as f:
+                self.assertNotEqual(f.read(), before)
+
+
 class FetchTests(unittest.TestCase):
     def setUp(self):
         self.sleep_patcher = patch.object(gt.time, "sleep")
@@ -144,6 +206,27 @@ class FetchTests(unittest.TestCase):
         self.assertEqual(user, {"login": "Sana-oss"})
         self.assertEqual(call.call_count, 3)
         self.assertEqual(self.sleep.call_count, 2)
+
+    def test_follows_repository_pagination(self):
+        def page(names, cursor):
+            payload = {"data": {"user": {"repositories": {
+                "totalCount": 2,
+                "pageInfo": {"hasNextPage": bool(cursor), "endCursor": cursor},
+                "nodes": [{"stargazerCount": len(n), "languages": {"edges": [
+                    {"size": 1, "node": {"name": n}}
+                ]}} for n in names],
+            }}}}
+            return FakeResponse(json.dumps(payload).encode())
+
+        effects = [page(["one"], "cursor-2"), page(["two"], None)]
+        with patch.object(gt.urllib.request, "urlopen", side_effect=effects) as call:
+            user = gt.fetch("Sana-oss", "token")
+        self.assertEqual(call.call_count, 2)
+        self.assertEqual(
+            [n["languages"]["edges"][0]["node"]["name"]
+             for n in user["repositories"]["nodes"]],
+            ["one", "two"],
+        )
 
     def test_honors_and_caps_retry_after(self):
         effects = [http_error(429, retry_after="3600"), FakeResponse(GOOD)]
