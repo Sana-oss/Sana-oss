@@ -108,7 +108,7 @@
 
 <img src="https://streak-stats.demolab.com/?user=Sana-oss&hide_border=true&background=0a0e17&ring=00F2FF&fire=FF2BD6&currStreakLabel=00FF41&currStreakNum=E6F1FF&sideLabels=E6F1FF&sideNums=E6F1FF&dates=8A9BB5&border_radius=8" alt="Contribution streak for Sana-oss" />
 
-<img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/activity.svg" alt="Contribution activity heatmap for the last year" width="100%" />
+<!-- Contribution activity uses GitHub's native calendar; custom heatmap still generated in assets/activity.svg -->
 
 <img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/divider.svg" alt="" width="100%" />
 
