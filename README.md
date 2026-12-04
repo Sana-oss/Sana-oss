@@ -6,6 +6,12 @@
    from READMEs. All visuals here use GitHub-safe markup: SVG files in
    /assets (they animate on their own), shields.io badges and markdown tables.
    Keep the /assets folder next to this file.
+
+   SELF-UPDATING: the MISSIONS and ACHIEVEMENTS blocks below, assets/focus.svg
+   and the banner's active-missions tagline are regenerated every 6 hours by
+   .github/workflows/telemetry.yml from your live GitHub data. Do not edit
+   them by hand: change profile.json (private projects, what you are learning,
+   per-repo tweaks) and they follow.
    ============================================================================ -->
 
 <div align="center">
@@ -84,6 +90,8 @@
 
 ## `// ACTIVE MISSIONS`
 
+<!-- MISSIONS:START -->
+
 | MISSION | DIFFICULTY | STATUS | REWARD |
 | :-- | :-- | :-- | :-- |
 | **Rakiza** ![Classified](https://img.shields.io/badge/CLASSIFIED-FF2BD6?style=flat-square&labelColor=0a0e17)<br /><sub>Smart construction platform (private repo)</sub> | `HIGH` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+500 XP` |
@@ -94,11 +102,15 @@
 | [**Engineer Survey**](https://github.com/Sana-oss/engineer-survey)<br /><sub>Engineer review survey for a graduation project on residential construction in Libya</sub> | `★★☆☆☆` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+200 XP` |
 | [**Booking for Ramadan**](https://github.com/Sana-oss/Booking-for-Ramdan)<br /><sub>Iftar seat booking for Corinthia Hotel Tripoli, Arabic and English</sub> | `★★☆☆☆` | ![Complete](https://img.shields.io/badge/COMPLETE-00FF41?style=flat-square&labelColor=0a0e17) | `+200 XP` |
 
+<!-- MISSIONS:END -->
+
 <img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/recent.svg" alt="Latest transmissions: my most recently updated public repositories, refreshed daily" width="100%" />
 
 <img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/divider.svg" alt="" width="100%" />
 
 ## `// ACHIEVEMENTS UNLOCKED`
+
+<!-- ACHIEVEMENTS:START -->
 
 | BADGE | UNLOCK CONDITION | STATUS |
 | :-- | :-- | :-- |
@@ -106,6 +118,8 @@
 | **Data Dump** | Shipped 3 projects: POS Mahal, Roster Craft Suite, Booking for Ramadan | ![Unlocked](https://img.shields.io/badge/UNLOCKED-00FF41?style=flat-square&labelColor=0a0e17) |
 | **Ramadan Runner** | Built [Booking for Ramadan](https://github.com/Sana-oss/Booking-for-Ramdan) | ![Unlocked](https://img.shields.io/badge/UNLOCKED-00FF41?style=flat-square&labelColor=0a0e17) |
 | **Mission Control** | Running 4 active missions: Rakiza, Corinthia tool, ZAD and Engineer Survey | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) |
+
+<!-- ACHIEVEMENTS:END -->
 
 > Commit, PR and issue counts are tracked live in **Live Telemetry** below, straight from GitHub.
 

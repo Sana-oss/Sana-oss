@@ -7,6 +7,9 @@ Outputs (written to ../assets):
   activity.svg   - 52-week contribution heatmap
   recent.svg     - the most recently pushed public repositories
 
+With --profile-root it also keeps the README mission board, the achievements,
+assets/focus.svg and the banner tagline in sync (see profile_sync.py).
+
 Env (used as defaults, overridable by flags):
   GH_TOKEN       - token for api.github.com (the Actions GITHUB_TOKEN is enough)
   PROFILE_LOGIN  - GitHub login (default: Sana-oss)
@@ -23,6 +26,8 @@ import time
 import urllib.error
 import urllib.request
 from typing import NoReturn
+
+import profile_sync
 
 DEFAULT_OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
 
@@ -66,6 +71,7 @@ query($login:String!,$cursor:String){
         description
         url
         pushedAt
+        isArchived
         primaryLanguage{name}
         stargazerCount
         languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}
@@ -85,6 +91,13 @@ query($login:String!,$cursor:String){
 """
 
 
+REPO_QUERY = """
+query($owner:String!,$name:String!){
+  repository(owner:$owner,name:$name){pushedAt isArchived}
+}
+"""
+
+
 def die(message: str) -> NoReturn:
     """Exit with a readable message instead of a traceback."""
     raise SystemExit("gen_telemetry: " + str(message))
@@ -100,8 +113,8 @@ def backoff(attempt: int, reason: str, retry_after: str | None = None) -> None:
     time.sleep(delay)
 
 
-def graphql(body: bytes, token: str) -> dict:
-    """POST one GraphQL request, retrying transient failures."""
+def graphql(body: bytes, token: str, field: str = "user") -> dict:
+    """POST one GraphQL request, retrying transient failures; returns data[field]."""
     headers = {
         "Authorization": "bearer " + token,
         "Content-Type": "application/json",
@@ -141,9 +154,9 @@ def graphql(body: bytes, token: str) -> dict:
                     die("GitHub GraphQL error: " + messages)
             else:
                 try:
-                    return payload["data"]["user"]
+                    return payload["data"][field]
                 except (KeyError, TypeError):
-                    die("unexpected GitHub API response: missing data.user")
+                    die("unexpected GitHub API response: missing data.%s" % field)
 
         if attempt == MAX_ATTEMPTS:
             die("%s (gave up after %d attempts)" % (reason, MAX_ATTEMPTS))
@@ -177,6 +190,29 @@ def fetch(login: str, token: str) -> dict:
             print("gen_telemetry: warning: fetched %d of %d repositories"
                   % (len(nodes), total), file=sys.stderr)
     return user
+
+
+def private_lookup(token: str):
+    """Build a lookup(repo) -> (pushedAt, isArchived) | None for private repos.
+
+    Only these two facts are read; nothing else about the repo is ever shown.
+    Any failure is a warning, never an error, so the profile still updates.
+    """
+    def lookup(repo: str):
+        owner, _, name = repo.partition("/")
+        body = json.dumps({"query": REPO_QUERY,
+                           "variables": {"owner": owner, "name": name}}).encode()
+        try:
+            node = graphql(body, token, "repository")
+        except SystemExit as exc:
+            reason = str(exc).replace(repo, "<private repo>")
+            print("gen_telemetry: warning: could not read private repo activity "
+                  "(check PROFILE_PRIVATE_TOKEN and the repo name): %s" % reason, file=sys.stderr)
+            return None
+        if not isinstance(node, dict) or not node.get("pushedAt"):
+            return None
+        return node["pushedAt"], bool(node.get("isArchived"))
+    return lookup
 
 
 def esc(s: object) -> str:
@@ -430,6 +466,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for the SVGs (default: repository assets/)",
     )
     parser.add_argument(
+        "--profile-root", default=None,
+        help="repository root holding README.md, profile.json and assets/; "
+             "when given, the generated profile sections are kept in sync",
+    )
+    parser.add_argument(
+        "--private-token", default=os.environ.get("PROFILE_PRIVATE_TOKEN"),
+        help="optional read-only token used only to see when private projects "
+             "last had activity (env: PROFILE_PRIVATE_TOKEN)",
+    )
+    parser.add_argument(
         "--placeholder", action="store_true",
         help="write 'sync pending' SVGs without calling the API",
     )
@@ -466,6 +512,18 @@ def main(argv: list[str] | None = None) -> int:
     mode = "placeholder" if placeholder else "live data"
     print("wrote %d of %d SVGs (%s, %d unchanged)"
           % (written, len(OUTPUTS), mode, len(OUTPUTS) - written))
+    if args.profile_root and u is not None:
+        lookup = private_lookup(args.private_token) if args.private_token else None
+        try:
+            changed = profile_sync.sync(u, args.login, args.profile_root, lookup_private=lookup)
+        except profile_sync.ConfigError as exc:
+            # The SVGs above are already written; leave README/focus/banner as they
+            # were and fail the run so the typo is noticed.
+            message = str(exc).replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+            print("::error file=profile.json,title=Profile sync skipped::%s" % message)
+            print("gen_telemetry: profile sync skipped: %s" % exc, file=sys.stderr)
+            return 1
+        print("profile sync: %s" % (", ".join(changed) if changed else "no changes"))
     return 0
 
 

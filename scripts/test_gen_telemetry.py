@@ -302,6 +302,95 @@ class FetchTests(unittest.TestCase):
         self.assertIn("missing data.user", str(ctx.exception))
 
 
+class ProfileSyncWiringTests(unittest.TestCase):
+    README = "<!-- MISSIONS:START -->\nx\n<!-- MISSIONS:END -->\n"
+
+    def make_root(self, d, profile='{"private":[{"title":"Rakiza"}]}'):
+        os.makedirs(os.path.join(d, "assets"))
+        with open(os.path.join(d, "README.md"), "w", encoding="utf-8") as f:
+            f.write(self.README)
+        with open(os.path.join(d, "profile.json"), "w", encoding="utf-8") as f:
+            f.write(profile)
+
+    def run_main(self, root, out, extra=()):
+        with patch.object(gt, "fetch", return_value=SAMPLE_USER):
+            return gt.main(["--login", "Sana-oss", "--token", "t", "--out", out,
+                            "--profile-root", root, *extra])
+
+    def test_query_requests_archived_flag(self):
+        self.assertIn("isArchived", gt.QUERY)
+
+    def test_profile_root_syncs_the_generated_sections(self):
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as out:
+            self.make_root(root)
+            self.assertEqual(self.run_main(root, out), 0)
+            with open(os.path.join(root, "README.md"), encoding="utf-8") as f:
+                self.assertIn("**Rakiza**", f.read())
+            self.assertTrue(os.path.exists(os.path.join(root, "assets", "focus.svg")))
+
+    def test_without_profile_root_nothing_but_the_svgs_is_touched(self):
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as out:
+            self.make_root(root)
+            with patch.object(gt, "fetch", return_value=SAMPLE_USER):
+                self.assertEqual(gt.main(["--token", "t", "--out", out]), 0)
+            with open(os.path.join(root, "README.md"), encoding="utf-8") as f:
+                self.assertEqual(f.read(), self.README)
+
+    def test_placeholder_mode_never_rewrites_the_profile(self):
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as out:
+            self.make_root(root)
+            self.assertEqual(gt.main(["--placeholder", "--out", out, "--profile-root", root]), 0)
+            with open(os.path.join(root, "README.md"), encoding="utf-8") as f:
+                self.assertEqual(f.read(), self.README)
+
+    def test_bad_profile_json_fails_the_run_but_keeps_telemetry_and_profile(self):
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as out:
+            self.make_root(root, profile='{"active_days": "soon"}')
+            buf = io.StringIO()
+            with patch("sys.stdout", buf), patch("sys.stderr", io.StringIO()):
+                rc = self.run_main(root, out)
+            self.assertEqual(rc, 1)
+            self.assertIn("::error file=profile.json", buf.getvalue())
+            self.assertIn("active_days must be a whole number", buf.getvalue())
+            self.assertEqual(sorted(os.listdir(out)),
+                             ["activity.svg", "languages.svg", "recent.svg", "telemetry.svg"])
+            with open(os.path.join(root, "README.md"), encoding="utf-8") as f:
+                self.assertEqual(f.read(), self.README)
+
+    def test_private_token_enables_activity_lookup(self):
+        profile = '{"private":[{"title":"Rakiza","repo":"Sana-oss/rakiza"}]}'
+        stale = {"pushedAt": "2020-01-01T00:00:00Z", "isArchived": False}
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as out:
+            self.make_root(root, profile)
+            with patch.object(gt, "graphql", return_value=stale) as call:
+                self.assertEqual(self.run_main(root, out, ["--private-token", "pat"]), 0)
+            self.assertEqual(call.call_args.args[1:], ("pat", "repository"))
+            with open(os.path.join(root, "README.md"), encoding="utf-8") as f:
+                self.assertIn("![Complete]", f.read())  # no activity for years
+
+    def test_private_lookup_failure_is_a_warning_not_an_error(self):
+        err = io.StringIO()
+        with patch.object(gt, "graphql", side_effect=SystemExit(
+                "gen_telemetry: GitHub GraphQL error: Could not resolve Sana-oss/rakiza")):
+            with patch("sys.stderr", err):
+                self.assertIsNone(gt.private_lookup("pat")("Sana-oss/rakiza"))
+        self.assertIn("could not read private repo activity", err.getvalue())
+        self.assertNotIn("Sana-oss/rakiza", err.getvalue())  # never print the private slug
+        with patch.object(gt, "graphql", return_value=None):
+            self.assertIsNone(gt.private_lookup("pat")("Sana-oss/rakiza"))
+
+    def test_private_lookup_returns_only_activity_facts(self):
+        node = {"pushedAt": "2026-12-01T00:00:00Z", "isArchived": True, "name": "ignored"}
+        with patch.object(gt, "graphql", return_value=node):
+            self.assertEqual(gt.private_lookup("pat")("Sana-oss/rakiza"),
+                             ("2026-12-01T00:00:00Z", True))
+
+    def test_token_is_not_used_for_the_main_profile_query(self):
+        with patch.object(gt.urllib.request, "urlopen", side_effect=[FakeResponse(GOOD)]) as call:
+            gt.fetch("Sana-oss", "public-token")
+        self.assertEqual(call.call_args.args[0].get_header("Authorization"), "bearer public-token")
+
+
 class CliTests(unittest.TestCase):
     def test_flags_override_env_defaults(self):
         with patch.dict(os.environ, {"PROFILE_LOGIN": "env-login", "GH_TOKEN": "env-token"}):

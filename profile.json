@@ -1,0 +1,63 @@
+{
+  "_help": [
+    "Your profile refreshes itself every 6 hours, and right after you edit this file.",
+    "Every public repo shows up in ACTIVE MISSIONS on its own: status comes from recent pushes, the text from the repo description, difficulty from code size.",
+    "Use this file only for what GitHub can't know. Delete any line you don't need.",
+    "repos: tweaks per repo name. title, short (name used in the banner), blurb (always wins), fallback (used only when the repo has no description), difficulty 1-5, status auto|active|complete.",
+    "private: projects with no public repo. Shown as CLASSIFIED with no link. Add \"repo\": \"owner/name\" plus the PROFILE_PRIVATE_TOKEN secret to let its status follow real activity.",
+    "learning: what you are levelling up on. achievements: extra unlocked badges. exclude: repo names to hide.",
+    "active_days: days since the last push that still count as in progress. max_missions and focus_max: how many rows to show."
+  ],
+  "active_days": 45,
+  "max_missions": 8,
+  "focus_max": 3,
+  "exclude": [],
+  "repos": {
+    "corinthia-discrepancy": {
+      "title": "Corinthia Discrepancy Reporting Tool",
+      "difficulty": 5
+    },
+    "POS-Mahal": {
+      "difficulty": 3,
+      "fallback": "Point-of-sale system"
+    },
+    "Roster-Craft-Suite": {
+      "difficulty": 3,
+      "fallback": "Weekly front office shift roster for hotel teams"
+    },
+    "ZAD": {
+      "difficulty": 2
+    },
+    "engineer-survey": {
+      "short": "survey",
+      "difficulty": 2,
+      "fallback": "Engineer review survey for a graduation project on residential construction in Libya"
+    },
+    "Booking-for-Ramdan": {
+      "title": "Booking for Ramadan",
+      "difficulty": 2,
+      "fallback": "Iftar seat booking for Corinthia Hotel Tripoli, Arabic and English"
+    }
+  },
+  "private": [
+    {
+      "title": "Rakiza",
+      "blurb": "Smart construction platform (private repo)",
+      "tag": "smart construction",
+      "difficulty": 5,
+      "status": "active"
+    }
+  ],
+  "learning": [
+    {
+      "title": "n8n automation",
+      "note": "workflows // triggers // AI agent nodes"
+    }
+  ],
+  "achievements": [
+    {
+      "badge": "Ramadan Runner",
+      "text": "Built [Booking for Ramadan](https://github.com/Sana-oss/Booking-for-Ramdan)"
+    }
+  ]
+}
