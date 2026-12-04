@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" role="img" aria-labelledby="t d">
+  <title id="t">Current focus</title>
+  <desc id="d">Terminal panel. Building: Corinthia Discrepancy Reporting Tool and ZAD, both in progress. Learning: n8n automation, workflows, triggers and AI agent nodes.</desc>
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00F2FF"/><stop offset="1" stop-color="#FF2BD6"/>
+    </linearGradient>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000" fill-opacity=".22"/>
+    </pattern>
+    <filter id="glow" x="-20%" y="-60%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <style>
+    .mono { font-family: 'Courier New', ui-monospace, Menlo, Consolas, monospace; }
+    .ln { opacity: 0; animation: ln .35s ease-out forwards; }
+    .l1 { animation-delay: .2s; } .l2 { animation-delay: .7s; } .l3 { animation-delay: 1.2s; }
+    .l4 { animation-delay: 1.5s; } .l5 { animation-delay: 1.8s; } .l6 { animation-delay: 2.3s; }
+    @keyframes ln { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+    .blink { animation: blink 1s steps(2, start) infinite; }
+    @keyframes blink { to { visibility: hidden; } }
+    .pulse { animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+    .sync { animation: sync 2.4s linear infinite; }
+    @keyframes sync { from { transform: translateX(-120px); } to { transform: translateX(260px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .ln { opacity: 1; animation: none; }
+      .blink, .pulse, .sync { animation: none; }
+    }
+  </style>
+
+  <rect width="900" height="300" rx="10" fill="#0a0e17"/>
+  <rect x=".5" y=".5" width="899" height="299" rx="10" fill="none" stroke="#1d2a3d"/>
+  <rect x="30" y="0" width="840" height="2" fill="url(#edge)" filter="url(#glow)"/>
+
+  <!-- title bar -->
+  <g class="mono">
+    <circle cx="36" cy="29" r="4" fill="#FF2BD6"/>
+    <circle cx="50" cy="29" r="4" fill="#FFB000"/>
+    <circle class="pulse" cx="64" cy="29" r="4" fill="#00FF41" filter="url(#glow)"/>
+    <text x="82" y="34" font-size="14" letter-spacing="3" fill="#8A9BB5">// CURRENT FOCUS</text>
+    <text x="870" y="34" font-size="11" letter-spacing="2" text-anchor="end" fill="#8A9BB5">sanad@night-city:~</text>
+  </g>
+  <rect x="30" y="48" width="840" height="1" fill="#1d2a3d"/>
+
+  <g class="mono" font-size="15" letter-spacing="1">
+    <!-- building -->
+    <text class="ln l1" x="36" y="80"><tspan fill="#00FF41">$</tspan><tspan fill="#E6F1FF"> cat ./building</tspan></text>
+
+    <g class="ln l2">
+      <text x="56" y="110" fill="#00F2FF">&gt; Corinthia Discrepancy Reporting Tool</text>
+      <rect x="620" y="97" width="250" height="18" rx="3" fill="#111a2a"/>
+      <svg x="620" y="97" width="250" height="18"><rect class="sync" x="0" y="0" width="110" height="18" fill="#FFB000" fill-opacity=".35"/></svg>
+      <text x="745" y="111" font-size="11" letter-spacing="2" text-anchor="middle" fill="#FFB000">IN PROGRESS</text>
+    </g>
+
+    <g class="ln l3">
+      <text x="56" y="138" fill="#FF2BD6">&gt; ZAD</text>
+      <rect x="620" y="125" width="250" height="18" rx="3" fill="#111a2a"/>
+      <svg x="620" y="125" width="250" height="18"><rect class="sync" x="0" y="0" width="110" height="18" fill="#FFB000" fill-opacity=".35" style="animation-delay:-1.2s"/></svg>
+      <text x="745" y="139" font-size="11" letter-spacing="2" text-anchor="middle" fill="#FFB000">IN PROGRESS</text>
+    </g>
+
+    <!-- learning -->
+    <text class="ln l4" x="36" y="180"><tspan fill="#00FF41">$</tspan><tspan fill="#E6F1FF"> cat ./learning</tspan></text>
+    <g class="ln l5">
+      <text x="56" y="210" fill="#00FF41">&gt; n8n automation</text>
+      <text x="260" y="210" font-size="13" fill="#8A9BB5">workflows // triggers // AI agent nodes</text>
+      <rect x="620" y="197" width="250" height="18" rx="3" fill="#111a2a"/>
+      <svg x="620" y="197" width="250" height="18"><rect class="sync" x="0" y="0" width="110" height="18" fill="#00FF41" fill-opacity=".3" style="animation-delay:-.6s"/></svg>
+      <text x="745" y="211" font-size="11" letter-spacing="2" text-anchor="middle" fill="#00FF41">LEVELING UP</text>
+    </g>
+
+    <!-- prompt -->
+    <text class="ln l6" x="36" y="252"><tspan fill="#00FF41">$</tspan><tspan fill="#E6F1FF"> </tspan><tspan class="blink" fill="#00F2FF">_</tspan></text>
+  </g>
+
+  <rect width="900" height="300" rx="10" fill="url(#scan)"/>
+</svg>

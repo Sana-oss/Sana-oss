@@ -48,6 +48,12 @@
 
 <img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/divider.svg" alt="" width="100%" />
 
+## `// CURRENT FOCUS`
+
+<img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/focus.svg" alt="Current focus: building the Corinthia Discrepancy Reporting Tool and ZAD, learning n8n automation" width="100%" />
+
+<img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/divider.svg" alt="" width="100%" />
+
 ## `// CYBERDECK HARDWARE`
 
 **LANGUAGES**<br />
