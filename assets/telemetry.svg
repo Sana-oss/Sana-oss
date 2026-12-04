@@ -1,34 +1,72 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 180" width="900" height="180" role="img" aria-labelledby="t d">
   <title id="t">Live telemetry</title>
-  <desc id="d">Stat tiles for Sana-oss: commits in the last year, merged pull requests, issues, stars, public repos, followers.</desc>
+  <desc id="d">Stat tiles for Sana-oss: commits, opened pull requests and issues in the last year, stars, public repos, followers.</desc>
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00F2FF"/><stop offset="1" stop-color="#FF2BD6"/>
+    </linearGradient>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000" fill-opacity=".22"/>
+    </pattern>
+    <filter id="glow" x="-20%" y="-60%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <style>
+    .in { animation: in .7s cubic-bezier(.2,.8,.2,1) both; }
+    .grow { transform-box: fill-box; transform-origin: left center; animation: grow 1.4s cubic-bezier(.2,.8,.2,1) both; }
+    .pulse { animation: pulse 2s ease-in-out infinite; }
+    .d1 { animation-delay: .1s; } .d2 { animation-delay: .2s; } .d3 { animation-delay: .3s; }
+    .d4 { animation-delay: .4s; } .d5 { animation-delay: .5s; } .d6 { animation-delay: .6s; }
+    @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+    @media (prefers-reduced-motion: reduce) { .in, .grow, .pulse { animation: none; } }
+  </style>
   <rect width="900" height="180" rx="10" fill="#0a0e17"/>
   <rect x=".5" y=".5" width="899" height="179" rx="10" fill="none" stroke="#1d2a3d"/>
+  <rect x="30" y="0" width="840" height="2" fill="url(#edge)" filter="url(#glow)"/>
   <g font-family="'Courier New', ui-monospace, Menlo, Consolas, monospace">
-    <text x="30" y="34" font-size="14" letter-spacing="3" fill="#8A9BB5">// LIVE TELEMETRY</text>
-    <rect x="30" y="52" width="130" height="86" rx="6" fill="#111a2a"/>
-    <rect x="30" y="52" width="130" height="3" fill="#00F2FF"/>
-    <text x="95" y="100" font-size="30" font-weight="700" text-anchor="middle" fill="#E6F1FF">83</text>
+    <circle class="pulse" cx="36" cy="29" r="4" fill="#00FF41" filter="url(#glow)"/>
+    <text x="48" y="34" font-size="14" letter-spacing="3" fill="#8A9BB5">// LIVE TELEMETRY</text>
+    <g class="in d1">
+    <rect x="30" y="52" width="130" height="86" rx="6" fill="#111a2a" stroke="#00F2FF" stroke-opacity=".25"/>
+    <rect x="30" y="52" width="130" height="3" fill="#00F2FF" filter="url(#glow)"/>
+    <text x="95" y="100" font-size="30" font-weight="700" text-anchor="middle" fill="#E6F1FF">84</text>
     <text x="95" y="124" font-size="11" letter-spacing="1" text-anchor="middle" fill="#8A9BB5">COMMITS / YR</text>
-    <rect x="172" y="52" width="130" height="86" rx="6" fill="#111a2a"/>
-    <rect x="172" y="52" width="130" height="3" fill="#FF2BD6"/>
-    <text x="237" y="100" font-size="30" font-weight="700" text-anchor="middle" fill="#E6F1FF">2</text>
+    </g>
+    <g class="in d2">
+    <rect x="172" y="52" width="130" height="86" rx="6" fill="#111a2a" stroke="#FF2BD6" stroke-opacity=".25"/>
+    <rect x="172" y="52" width="130" height="3" fill="#FF2BD6" filter="url(#glow)"/>
+    <text x="237" y="100" font-size="30" font-weight="700" text-anchor="middle" fill="#E6F1FF">3</text>
     <text x="237" y="124" font-size="11" letter-spacing="1" text-anchor="middle" fill="#8A9BB5">PRS OPENED / YR</text>
-    <rect x="314" y="52" width="130" height="86" rx="6" fill="#111a2a"/>
-    <rect x="314" y="52" width="130" height="3" fill="#00FF41"/>
+    </g>
+    <g class="in d3">
+    <rect x="314" y="52" width="130" height="86" rx="6" fill="#111a2a" stroke="#00FF41" stroke-opacity=".25"/>
+    <rect x="314" y="52" width="130" height="3" fill="#00FF41" filter="url(#glow)"/>
     <text x="379" y="100" font-size="30" font-weight="700" text-anchor="middle" fill="#E6F1FF">0</text>
     <text x="379" y="124" font-size="11" letter-spacing="1" text-anchor="middle" fill="#8A9BB5">ISSUES / YR</text>
-    <rect x="456" y="52" width="130" height="86" rx="6" fill="#111a2a"/>
-    <rect x="456" y="52" width="130" height="3" fill="#FFB000"/>
+    </g>
+    <g class="in d4">
+    <rect x="456" y="52" width="130" height="86" rx="6" fill="#111a2a" stroke="#FFB000" stroke-opacity=".25"/>
+    <rect x="456" y="52" width="130" height="3" fill="#FFB000" filter="url(#glow)"/>
     <text x="521" y="100" font-size="30" font-weight="700" text-anchor="middle" fill="#E6F1FF">0</text>
     <text x="521" y="124" font-size="11" letter-spacing="1" text-anchor="middle" fill="#8A9BB5">STARS</text>
-    <rect x="598" y="52" width="130" height="86" rx="6" fill="#111a2a"/>
-    <rect x="598" y="52" width="130" height="3" fill="#00F2FF"/>
+    </g>
+    <g class="in d5">
+    <rect x="598" y="52" width="130" height="86" rx="6" fill="#111a2a" stroke="#00F2FF" stroke-opacity=".25"/>
+    <rect x="598" y="52" width="130" height="3" fill="#00F2FF" filter="url(#glow)"/>
     <text x="663" y="100" font-size="30" font-weight="700" text-anchor="middle" fill="#E6F1FF">7</text>
     <text x="663" y="124" font-size="11" letter-spacing="1" text-anchor="middle" fill="#8A9BB5">PUBLIC REPOS</text>
-    <rect x="740" y="52" width="130" height="86" rx="6" fill="#111a2a"/>
-    <rect x="740" y="52" width="130" height="3" fill="#FF2BD6"/>
+    </g>
+    <g class="in d6">
+    <rect x="740" y="52" width="130" height="86" rx="6" fill="#111a2a" stroke="#FF2BD6" stroke-opacity=".25"/>
+    <rect x="740" y="52" width="130" height="3" fill="#FF2BD6" filter="url(#glow)"/>
     <text x="805" y="100" font-size="30" font-weight="700" text-anchor="middle" fill="#E6F1FF">2</text>
     <text x="805" y="124" font-size="11" letter-spacing="1" text-anchor="middle" fill="#8A9BB5">FOLLOWERS</text>
-    <text x="30" y="166" font-size="11" letter-spacing="1" fill="#8A9BB5">SYNCED 2026-12-01 UTC</text>
+    </g>
+    <text x="30" y="166" font-size="11" letter-spacing="1" fill="#8A9BB5">SYNCED 2026-12-04 UTC</text>
   </g>
+  <rect width="900" height="180" rx="10" fill="url(#scan)"/>
 </svg>

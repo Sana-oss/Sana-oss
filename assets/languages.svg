@@ -1,30 +1,56 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 254" width="900" height="254" role="img" aria-labelledby="t d">
   <title id="t">Top languages</title>
   <desc id="d">Top programming languages by code size in public repositories of Sana-oss.</desc>
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00F2FF"/><stop offset="1" stop-color="#FF2BD6"/>
+    </linearGradient>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000" fill-opacity=".22"/>
+    </pattern>
+    <filter id="glow" x="-20%" y="-60%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <style>
+    .in { animation: in .7s cubic-bezier(.2,.8,.2,1) both; }
+    .grow { transform-box: fill-box; transform-origin: left center; animation: grow 1.4s cubic-bezier(.2,.8,.2,1) both; }
+    .pulse { animation: pulse 2s ease-in-out infinite; }
+    .d1 { animation-delay: .1s; } .d2 { animation-delay: .2s; } .d3 { animation-delay: .3s; }
+    .d4 { animation-delay: .4s; } .d5 { animation-delay: .5s; } .d6 { animation-delay: .6s; }
+    @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+    @media (prefers-reduced-motion: reduce) { .in, .grow, .pulse { animation: none; } }
+  </style>
   <rect width="900" height="254" rx="10" fill="#0a0e17"/>
   <rect x=".5" y=".5" width="899" height="253" rx="10" fill="none" stroke="#1d2a3d"/>
+  <rect x="30" y="0" width="840" height="2" fill="url(#edge)" filter="url(#glow)"/>
   <g font-family="'Courier New', ui-monospace, Menlo, Consolas, monospace" font-size="14" letter-spacing="2">
-    <text x="30" y="34" font-size="14" letter-spacing="3" fill="#8A9BB5">// TOP LANGUAGES</text>
+    <circle class="pulse" cx="36" cy="29" r="4" fill="#00FF41" filter="url(#glow)"/>
+    <text x="48" y="34" font-size="14" letter-spacing="3" fill="#8A9BB5">// TOP LANGUAGES</text>
     <text x="30" y="70" fill="#E6F1FF">TYPESCRIPT</text>
     <rect x="210" y="56" width="480" height="18" fill="#111a2a"/>
-    <rect x="210" y="56" width="362.4" height="18" fill="#00F2FF"/>
+    <rect class="grow d1" x="210" y="56" width="362.4" height="18" fill="#00F2FF" filter="url(#glow)"/>
     <text x="710" y="70" fill="#00F2FF">75.5%</text>
     <text x="30" y="104" fill="#E6F1FF">HTML</text>
     <rect x="210" y="90" width="480" height="18" fill="#111a2a"/>
-    <rect x="210" y="90" width="53.1" height="18" fill="#FF2BD6"/>
+    <rect class="grow d2" x="210" y="90" width="53.1" height="18" fill="#FF2BD6" filter="url(#glow)"/>
     <text x="710" y="104" fill="#FF2BD6">11.1%</text>
     <text x="30" y="138" fill="#E6F1FF">JAVASCRIPT</text>
     <rect x="210" y="124" width="480" height="18" fill="#111a2a"/>
-    <rect x="210" y="124" width="33.7" height="18" fill="#00FF41"/>
+    <rect class="grow d3" x="210" y="124" width="33.7" height="18" fill="#00FF41" filter="url(#glow)"/>
     <text x="710" y="138" fill="#00FF41">7.0%</text>
     <text x="30" y="172" fill="#E6F1FF">PLPGSQL</text>
     <rect x="210" y="158" width="480" height="18" fill="#111a2a"/>
-    <rect x="210" y="158" width="21.4" height="18" fill="#FFB000"/>
+    <rect class="grow d4" x="210" y="158" width="21.4" height="18" fill="#FFB000" filter="url(#glow)"/>
     <text x="710" y="172" fill="#FFB000">4.5%</text>
     <text x="30" y="206" fill="#E6F1FF">PYTHON</text>
     <rect x="210" y="192" width="480" height="18" fill="#111a2a"/>
-    <rect x="210" y="192" width="6.7" height="18" fill="#8A9BB5"/>
+    <rect class="grow d5" x="210" y="192" width="6.7" height="18" fill="#8A9BB5" filter="url(#glow)"/>
     <text x="710" y="206" fill="#8A9BB5">1.4%</text>
-    <text x="30" y="242" font-size="11" letter-spacing="1" fill="#8A9BB5">SYNCED 2026-12-01 UTC</text>
+    <text x="30" y="242" font-size="11" letter-spacing="1" fill="#8A9BB5">SYNCED 2026-12-04 UTC</text>
   </g>
+  <rect width="900" height="254" rx="10" fill="url(#scan)"/>
 </svg>
