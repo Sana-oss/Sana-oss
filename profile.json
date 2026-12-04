@@ -11,7 +11,7 @@
   ],
   "active_days": 45,
   "max_missions": 8,
-  "focus_max": 99,
+  "focus_max": 3,
   "exclude": [
     "movie_recommendation_simulation",
     "GymManagementSystem"
