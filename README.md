@@ -10,7 +10,7 @@
    SELF-UPDATING: the MISSIONS and ACHIEVEMENTS blocks below, assets/focus.svg
    and the banner's active-missions tagline are regenerated every 6 hours by
    .github/workflows/telemetry.yml from your live GitHub data. Do not edit
-   them by hand: change profile.json (private projects, what you are learning,
+   them by hand: change profile.json (manual projects, what you are learning,
    per-repo tweaks) and they follow.
    ============================================================================ -->
 

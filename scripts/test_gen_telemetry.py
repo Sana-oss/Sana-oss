@@ -305,7 +305,7 @@ class FetchTests(unittest.TestCase):
 class ProfileSyncWiringTests(unittest.TestCase):
     README = "<!-- MISSIONS:START -->\nx\n<!-- MISSIONS:END -->\n"
 
-    def make_root(self, d, profile='{"private":[{"title":"Rakiza"}]}'):
+    def make_root(self, d, profile='{"manual":[{"title":"Rakiza"}]}'):
         os.makedirs(os.path.join(d, "assets"))
         with open(os.path.join(d, "README.md"), "w", encoding="utf-8") as f:
             f.write(self.README)
@@ -358,7 +358,7 @@ class ProfileSyncWiringTests(unittest.TestCase):
                 self.assertEqual(f.read(), self.README)
 
     def test_private_token_enables_activity_lookup(self):
-        profile = '{"private":[{"title":"Rakiza","repo":"Sana-oss/rakiza"}]}'
+        profile = '{"manual":[{"title":"Rakiza","repo":"Sana-oss/rakiza"}]}'
         stale = {"pushedAt": "2020-01-01T00:00:00Z", "isArchived": False}
         with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as out:
             self.make_root(root, profile)

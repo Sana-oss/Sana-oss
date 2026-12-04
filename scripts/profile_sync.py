@@ -6,8 +6,8 @@ From the repository list gen_telemetry already fetched, this rewrites:
   assets/focus.svg   the "current focus" terminal panel
   assets/banner.svg  the active-missions tagline
 
-profile.json holds only what GitHub cannot know: projects with no public repo,
-what is being learned, and per-repo tweaks. This module never touches the
+profile.json holds only what GitHub cannot know: manual projects (private repos,
+work done elsewhere), what is being learned, and per-repo tweaks. This module never touches the
 network; the optional private-repo activity lookup is injected by the caller.
 """
 import dataclasses
@@ -24,6 +24,7 @@ CYAN, MAGENTA, GREEN, AMBER = "#00F2FF", "#FF2BD6", "#00FF41", "#FFB000"
 
 STATUSES = ("auto", "active", "complete")
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+URL_RE = re.compile(r"^https?://[^\s<>\"]+$")
 SMALL_WORDS = {"a", "an", "and", "for", "in", "of", "on", "the", "to"}
 FOCUS_BAR_X, FOCUS_BAR_W = 620, 250
 FOCUS_TEXT_LIMIT = 612  # text must end before the status bar starts (x=620)
@@ -76,20 +77,21 @@ def _list(entry: dict, key: str) -> list:
     return value
 
 
-def _mission_entry(entry: object, where: str, private: bool) -> dict:
+def _mission_entry(entry: object, where: str, manual: bool) -> dict:
     if not isinstance(entry, dict):
         raise ConfigError("%s must be an object" % where)
     allowed = {"title", "short", "blurb", "fallback", "difficulty", "status"}
-    if private:
-        allowed |= {"tag", "repo"}
+    if manual:
+        allowed |= {"tag", "repo", "url"}
     _check_keys(entry, allowed, where)
     out = {
-        "title": _text(entry, "title", where, required=private),
+        "title": _text(entry, "title", where, required=manual),
         "short": _text(entry, "short", where),
         "blurb": _text(entry, "blurb", where),
         "fallback": _text(entry, "fallback", where),
         "tag": _text(entry, "tag", where),
         "repo": _text(entry, "repo", where),
+        "url": _text(entry, "url", where),
         "difficulty": _int(entry, "difficulty", 0, 1, 5, where) if "difficulty" in entry else 0,
         "status": entry.get("status", "auto"),
     }
@@ -97,10 +99,12 @@ def _mission_entry(entry: object, where: str, private: bool) -> dict:
         raise ConfigError("%s must be one of: %s" % (_path(where, "status"), ", ".join(STATUSES)))
     if out["repo"] and not REPO_RE.match(out["repo"]):
         raise ConfigError('%s must look like "owner/name"' % _path(where, "repo"))
+    if out["url"] and not URL_RE.match(out["url"]):
+        raise ConfigError("%s must be a web address starting with https://" % _path(where, "url"))
     return out
 
 
-EMPTY_ENTRY = _mission_entry({}, "", private=False)
+EMPTY_ENTRY = _mission_entry({}, "", manual=False)
 
 
 def normalize_config(raw: object) -> dict:
@@ -108,14 +112,14 @@ def normalize_config(raw: object) -> dict:
     if not isinstance(raw, dict):
         raise ConfigError("the file must contain a JSON object")
     _check_keys(raw, {"active_days", "max_missions", "focus_max", "exclude",
-                      "repos", "private", "learning", "achievements"}, "")
+                      "repos", "manual", "learning", "achievements"}, "")
     cfg = {
         "active_days": _int(raw, "active_days", 45, 1, 365, ""),
         "max_missions": _int(raw, "max_missions", 8, 1, 20, ""),
         "focus_max": _int(raw, "focus_max", 3, 1, 6, ""),
         "exclude": [],
         "repos": {},
-        "private": [],
+        "manual": [],
         "learning": [],
         "achievements": [],
     }
@@ -129,9 +133,9 @@ def normalize_config(raw: object) -> dict:
     for name, entry in repos.items():
         if name.startswith("_"):
             continue
-        cfg["repos"][name.lower()] = _mission_entry(entry, "repos." + name, private=False)
-    for i, entry in enumerate(_list(raw, "private")):
-        cfg["private"].append(_mission_entry(entry, "private[%d]" % i, private=True))
+        cfg["repos"][name.lower()] = _mission_entry(entry, "repos." + name, manual=False)
+    for i, entry in enumerate(_list(raw, "manual")):
+        cfg["manual"].append(_mission_entry(entry, "manual[%d]" % i, manual=True))
     for i, entry in enumerate(_list(raw, "learning")):
         where = "learning[%d]" % i
         if not isinstance(entry, dict):
@@ -172,7 +176,7 @@ class Mission:
     title: str
     short: str
     blurb: str
-    url: str  # empty for projects without a public repo
+    url: str  # empty for classified (no link) projects
     status: str  # "active" | "complete"
     tier: int  # 1..5
     tag: str
@@ -185,8 +189,16 @@ def one_line(text: object) -> str:
 
 
 def clip(text: str, limit: int) -> str:
+    """Shorten to `limit` characters, cutting at a word boundary when one is close."""
     text = one_line(text)
-    return text if len(text) <= limit else text[: limit - 3].rstrip() + "..."
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 3]
+    if text[limit - 3] != " ":  # mid-word: back up to the last complete word
+        head = cut.rpartition(" ")[0]
+        if len(head) >= limit // 2:
+            cut = head
+    return cut.rstrip(" ,;:-\u2013\u2014") + "..."
 
 
 def auto_title(name: str) -> str:
@@ -270,9 +282,10 @@ def build_missions(u: dict, login: str, cfg: dict, now: datetime.datetime,
             tag=language,
             pushed=node.get("pushedAt") or "",
         ))
-    for entry in cfg["private"]:
-        slug = entry["repo"].split("/")[-1].lower()
-        names = {slug, re.sub(r"[^a-z0-9]+", "-", entry["title"].lower()).strip("-")} - {""}
+    for entry in cfg["manual"]:
+        names = {entry["repo"].split("/")[-1].lower(),
+                 entry["url"].rstrip("/").split("/")[-1].lower(),
+                 re.sub(r"[^a-z0-9]+", "-", entry["title"].lower()).strip("-")} - {""}
         if names & public_names:
             continue  # it went public: the real repo already shows up on its own
         info = private_info.get(entry["repo"].lower()) if entry["repo"] else None
@@ -287,12 +300,12 @@ def build_missions(u: dict, login: str, cfg: dict, now: datetime.datetime,
             title=entry["title"],
             short=(entry["short"] or first_word(entry["title"])).lower(),
             blurb=entry["blurb"] or entry["fallback"],
-            url="",
+            url=entry["url"],
             status=status,
             tier=entry["difficulty"] or 3,
             tag=entry["tag"],
             pushed=pushed,
-            classified=True,
+            classified=not entry["url"],
         ))
     missions.sort(key=lambda m: m.pushed, reverse=True)  # stable: newest first
     missions.sort(key=lambda m: (m.status != "active", not m.classified))
@@ -575,7 +588,7 @@ def sync(u: dict, login: str, root: str, now: "datetime.datetime | None" = None,
     now = now or datetime.datetime.now(datetime.timezone.utc)
     info = {}
     if lookup_private:
-        for entry in cfg["private"]:
+        for entry in cfg["manual"]:
             if entry["repo"]:
                 found = lookup_private(entry["repo"])
                 if found:

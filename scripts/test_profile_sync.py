@@ -57,6 +57,14 @@ class HelperTests(unittest.TestCase):
         tiers = [ps.auto_tier(n) for n in (0, 19_999, 20_000, 79_999, 250_000, 700_000, 5_000_000)]
         self.assertEqual(tiers, [1, 1, 2, 2, 4, 5, 5])
 
+    def test_clip_cuts_at_word_boundaries(self):
+        text = "Daily room discrepancy reporting tool for Corinthia Hotel Tripoli - static HTML + Supabase"
+        self.assertEqual(ps.clip(text, 70), "Daily room discrepancy reporting tool for Corinthia Hotel Tripoli...")
+        self.assertEqual(ps.clip(text, 60), "Daily room discrepancy reporting tool for Corinthia Hotel...")  # word ends exactly
+        self.assertEqual(ps.clip(text, 66), "Daily room discrepancy reporting tool for Corinthia Hotel...")  # never mid-word
+        self.assertEqual(ps.clip("short", 60), "short")
+        self.assertEqual(ps.clip("x" * 100, 20), "x" * 17 + "...")  # no spaces: hard cut
+
     def test_md_text_escapes_table_breakers(self):
         out = ps.md_text("a | b *c* _d_ [e] `f` <g> & h\nnext")
         self.assertNotIn("\n", out)
@@ -85,7 +93,7 @@ class ConfigTests(unittest.TestCase):
     def test_defaults(self):
         c = cfg()
         self.assertEqual((c["active_days"], c["max_missions"], c["focus_max"]), (45, 8, 3))
-        self.assertEqual((c["repos"], c["private"], c["learning"], c["achievements"]), ({}, [], [], []))
+        self.assertEqual((c["repos"], c["manual"], c["learning"], c["achievements"]), ({}, [], [], []))
 
     def test_missing_file_means_all_automatic(self):
         with tempfile.TemporaryDirectory() as d:
@@ -110,9 +118,9 @@ class ConfigTests(unittest.TestCase):
             ({"repos": {"ZAD": {"difficulty": 9}}}, "repos.ZAD.difficulty"),
             ({"repos": {"ZAD": {"status": "done"}}}, "repos.ZAD.status must be one of"),
             ({"repos": {"ZAD": "x"}}, "repos.ZAD must be an object"),
-            ({"private": [{"blurb": "x"}]}, "private[0].title is required"),
-            ({"private": [{"title": "X", "repo": "no-owner"}]}, 'private[0].repo must look like "owner/name"'),
-            ({"private": {"title": "X"}}, "private must be a list"),
+            ({"manual": [{"blurb": "x"}]}, "manual[0].title is required"),
+            ({"manual": [{"title": "X", "repo": "no-owner"}]}, 'manual[0].repo must look like "owner/name"'),
+            ({"manual": {"title": "X"}}, "manual must be a list"),
             ({"learning": [{"note": "x"}]}, "learning[0].title is required"),
             ({"achievements": [{"badge": "B"}]}, "achievements[0].text is required"),
             ({"exclude": [1]}, "exclude"),
@@ -139,7 +147,8 @@ class ConfigTests(unittest.TestCase):
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "profile.json")
         c, err = quiet(ps.load_config, path)
         self.assertEqual(err, "")  # no unknown-key typos in the file we ship
-        self.assertEqual([p["title"] for p in c["private"]], ["Rakiza"])
+        self.assertEqual([p["title"] for p in c["manual"]], ["Rakiza", "POS Mahal", "Booking for Ramadan"])
+        self.assertEqual(c["exclude"], ["movie_recommendation_simulation", "GymManagementSystem"])
 
 
 class MissionTests(unittest.TestCase):
@@ -197,11 +206,11 @@ class MissionTests(unittest.TestCase):
         ms = self.build(
             user(node("done-new", "2026-06-01T00:00:00Z"), node("act-old", "2026-11-01T00:00:00Z"),
                  node("act-new", "2026-12-02T00:00:00Z"), node("done-old", "2025-01-01T00:00:00Z")),
-            private=[{"title": "Secret"}])
+            manual=[{"title": "Secret"}])
         self.assertEqual([m.title for m in ms], ["Secret", "Act New", "Act Old", "Done New", "Done Old"])
 
     def test_private_status_default_forced_and_from_activity(self):
-        c = cfg(private=[{"title": "P", "repo": "Sana-oss/p"}, {"title": "Q", "status": "complete"}])
+        c = cfg(manual=[{"title": "P", "repo": "Sana-oss/p"}, {"title": "Q", "status": "complete"}])
         ms = {m.title: m.status for m in ps.build_missions(user(), "Sana-oss", c, NOW)}
         self.assertEqual(ms, {"P": "active", "Q": "complete"})  # no info: assume active
         recent = {"sana-oss/p": ("2026-12-03T00:00:00Z", False)}
@@ -211,12 +220,36 @@ class MissionTests(unittest.TestCase):
             m = [m for m in ps.build_missions(user(), "Sana-oss", c, NOW, info) if m.title == "P"][0]
             self.assertEqual(m.status, expected)
 
+    def test_manual_entry_with_a_url_is_a_normal_linked_row(self):
+        c = cfg(manual=[{"title": "POS Mahal", "url": "https://github.com/Sana-oss/POS-Mahal",
+                         "blurb": "Point-of-sale system", "difficulty": 3, "status": "complete"}])
+        m = ps.build_missions(user(), "Sana-oss", c, NOW)[0]
+        self.assertEqual((m.url, m.classified, m.status), ("https://github.com/Sana-oss/POS-Mahal", False, "complete"))
+        row = ps.mission_row(m)
+        self.assertTrue(row.startswith("| [**POS Mahal**](https://github.com/Sana-oss/POS-Mahal)<br />"))
+        self.assertNotIn("Classified", row)
+
+    def test_manual_entry_is_dropped_when_a_public_repo_of_that_name_appears(self):
+        c = cfg(manual=[{"title": "Booking for Ramadan", "url": "https://github.com/Sana-oss/Booking-for-Ramdan"}],
+                repos={"booking-for-ramdan": {"title": "Booking for Ramadan", "difficulty": 2}})
+        self.assertEqual(len(ps.build_missions(user(), "Sana-oss", c, NOW)), 1)
+        public = ps.build_missions(user(node("Booking-for-Ramdan", "2025-01-01T00:00:00Z")), "Sana-oss", c, NOW)
+        self.assertEqual(len(public), 1)
+        self.assertEqual((public[0].title, public[0].tier), ("Booking for Ramadan", 2))  # repos tweak applies
+
+    def test_manual_entry_url_must_be_a_web_address(self):
+        for bad in ("javascript:alert(1)", "github.com/x", "https://a b"):
+            with self.subTest(url=bad):
+                with self.assertRaises(ps.ConfigError) as ctx:
+                    cfg(manual=[{"title": "X", "url": bad}])
+                self.assertIn("manual[0].url", str(ctx.exception))
+
     def test_private_mission_has_no_link_and_is_classified(self):
-        m = self.build(user(), private=[{"title": "Rakiza", "blurb": "b", "tag": "t", "difficulty": 5}])[0]
+        m = self.build(user(), manual=[{"title": "Rakiza", "blurb": "b", "tag": "t", "difficulty": 5}])[0]
         self.assertEqual((m.url, m.classified, m.tier, m.tag, m.short), ("", True, 5, "t", "rakiza"))
 
     def test_private_entry_disappears_once_the_repo_is_public(self):
-        raw = dict(private=[{"title": "Rakiza"}, {"title": "Other", "repo": "Sana-oss/hidden-thing"}])
+        raw = dict(manual=[{"title": "Rakiza"}, {"title": "Other", "repo": "Sana-oss/hidden-thing"}])
         ms = self.build(user(node("rakiza", "2026-12-01T00:00:00Z"), node("hidden-thing", None)), **raw)
         self.assertEqual(sorted(m.title for m in ms), ["Hidden Thing", "Rakiza"])
         self.assertTrue(all(not m.classified for m in ms))
@@ -343,7 +376,7 @@ class SyncTests(unittest.TestCase):
     README = ("# hi\n<!-- MISSIONS:START -->\nstale\n<!-- MISSIONS:END -->\nmid\n"
               "<!-- ACHIEVEMENTS:START -->\nstale\n<!-- ACHIEVEMENTS:END -->\nend\n")
     BANNER = '<svg xmlns="http://www.w3.org/2000/svg"><text><!--M:START-->x<!--M:END--></text></svg>'
-    PROFILE = {"private": [{"title": "Rakiza", "blurb": "Secret thing", "difficulty": 5}],
+    PROFILE = {"manual": [{"title": "Rakiza", "blurb": "Secret thing", "difficulty": 5}],
                "learning": [{"title": "n8n"}]}
 
     def setup_root(self, d, profile=PROFILE, readme=README):
@@ -390,7 +423,7 @@ class SyncTests(unittest.TestCase):
             self.assertNotIn("zad", self.read(d, "assets/banner.svg"))
 
     def test_private_activity_lookup_is_used_and_only_for_status(self):
-        profile = {"private": [{"title": "Rakiza", "blurb": "Secret thing", "repo": "Sana-oss/rakiza"}]}
+        profile = {"manual": [{"title": "Rakiza", "blurb": "Secret thing", "repo": "Sana-oss/rakiza"}]}
         seen = []
 
         def lookup(repo):

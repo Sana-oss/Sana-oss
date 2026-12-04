@@ -1,20 +1,25 @@
 {
   "_help": [
     "Your profile refreshes itself every 6 hours, and right after you edit this file.",
-    "Every public repo shows up in ACTIVE MISSIONS on its own: status comes from recent pushes, the text from the repo description, difficulty from code size.",
+    "Every NEW public repo shows up in ACTIVE MISSIONS on its own: status comes from recent pushes, the text from the repo description, difficulty from code size.",
     "Use this file only for what GitHub can't know. Delete any line you don't need.",
+    "exclude: repos you don't want on the board (they exist today but were not part of your curated list).",
     "repos: tweaks per repo name. title, short (name used in the banner), blurb (always wins), fallback (used only when the repo has no description), difficulty 1-5, status auto|active|complete.",
-    "private: projects with no public repo. Shown as CLASSIFIED with no link. Add \"repo\": \"owner/name\" plus the PROFILE_PRIVATE_TOKEN secret to let its status follow real activity.",
-    "learning: what you are levelling up on. achievements: extra unlocked badges. exclude: repo names to hide.",
+    "manual: projects GitHub can't list for you (private repos, work done elsewhere). With a url they show as a normal link, without one as CLASSIFIED. Add \"repo\": \"owner/name\" plus the PROFILE_PRIVATE_TOKEN secret to let the status follow real activity. A manual entry disappears by itself once a public repo with the same name exists.",
+    "learning: what you are levelling up on. achievements: extra unlocked badges.",
     "active_days: days since the last push that still count as in progress. max_missions and focus_max: how many rows to show."
   ],
   "active_days": 45,
   "max_missions": 8,
   "focus_max": 3,
-  "exclude": [],
+  "exclude": [
+    "movie_recommendation_simulation",
+    "GymManagementSystem"
+  ],
   "repos": {
     "corinthia-discrepancy": {
       "title": "Corinthia Discrepancy Reporting Tool",
+      "blurb": "Daily room discrepancy reporting for Corinthia Hotel Tripoli",
       "difficulty": 5
     },
     "POS-Mahal": {
@@ -39,13 +44,27 @@
       "fallback": "Iftar seat booking for Corinthia Hotel Tripoli, Arabic and English"
     }
   },
-  "private": [
+  "manual": [
     {
       "title": "Rakiza",
       "blurb": "Smart construction platform (private repo)",
       "tag": "smart construction",
       "difficulty": 5,
       "status": "active"
+    },
+    {
+      "title": "POS Mahal",
+      "url": "https://github.com/Sana-oss/POS-Mahal",
+      "blurb": "Point-of-sale system",
+      "difficulty": 3,
+      "status": "complete"
+    },
+    {
+      "title": "Booking for Ramadan",
+      "url": "https://github.com/Sana-oss/Booking-for-Ramdan",
+      "blurb": "Iftar seat booking for Corinthia Hotel Tripoli, Arabic and English",
+      "difficulty": 2,
+      "status": "complete"
     }
   ],
   "learning": [

@@ -40,7 +40,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PROFILE_LOGIN: ${{ github.repository_owner }}
           # Optional: a read-only token that lets private projects (see
-          # profile.json "private") show real activity. Safe to leave unset.
+          # profile.json "manual") show real activity. Safe to leave unset.
           PROFILE_PRIVATE_TOKEN: ${{ secrets.PROFILE_PRIVATE_TOKEN }}
       - name: Commit changes
         run: |
