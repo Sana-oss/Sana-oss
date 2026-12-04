@@ -5,6 +5,7 @@ on:
     - cron: "17 3 * * *"
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - "scripts/**"
       - ".github/workflows/telemetry.yml"
@@ -12,14 +13,20 @@ on:
 permissions:
   contents: write
 
+# Never let two refreshes race each other to push.
+concurrency:
+  group: telemetry
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - name: Test telemetry script
         run: python -m unittest discover -s scripts -p 'test_*.py' -v
       - name: Generate telemetry SVGs
@@ -31,5 +38,33 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/telemetry.svg assets/languages.svg assets/activity.svg
-          git diff --cached --quiet || (git commit -m "chore: refresh telemetry" && git push)
+          git add assets/telemetry.svg assets/languages.svg assets/activity.svg assets/recent.svg
+          if git diff --cached --quiet; then
+            echo "No telemetry changes."
+            exit 0
+          fi
+          git commit -m "chore: refresh telemetry"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
+
+  snake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Generate neon contribution snake
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake.svg?palette=github-dark&color_snake=#FF2BD6&color_dots=#0f1c2e,#0e3a40,#0a7f8a,#00c6d4,#00F2FF
+      - name: Publish snake to the output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+          commit_message: "chore: refresh contribution snake"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

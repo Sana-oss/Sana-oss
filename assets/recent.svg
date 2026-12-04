@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 130" width="900" height="130" role="img" aria-labelledby="t d">
+  <title id="t">Latest transmissions</title>
+  <desc id="d">The most recently updated public repositories of Sana-oss.</desc>
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00F2FF"/><stop offset="1" stop-color="#FF2BD6"/>
+    </linearGradient>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000" fill-opacity=".22"/>
+    </pattern>
+    <filter id="glow" x="-20%" y="-60%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <style>
+    .in { animation: in .7s cubic-bezier(.2,.8,.2,1) both; }
+    .grow { transform-box: fill-box; transform-origin: left center; animation: grow 1.4s cubic-bezier(.2,.8,.2,1) both; }
+    .pulse { animation: pulse 2s ease-in-out infinite; }
+    .d1 { animation-delay: .1s; } .d2 { animation-delay: .2s; } .d3 { animation-delay: .3s; }
+    .d4 { animation-delay: .4s; } .d5 { animation-delay: .5s; } .d6 { animation-delay: .6s; }
+    @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+    @media (prefers-reduced-motion: reduce) { .in, .grow, .pulse { animation: none; } }
+  </style>
+  <rect width="900" height="130" rx="10" fill="#0a0e17"/>
+  <rect x=".5" y=".5" width="899" height="129" rx="10" fill="none" stroke="#1d2a3d"/>
+  <rect x="30" y="0" width="840" height="2" fill="url(#edge)" filter="url(#glow)"/>
+  <g font-family="'Courier New', ui-monospace, Menlo, Consolas, monospace">
+    <circle class="pulse" cx="36" cy="29" r="4" fill="#00FF41" filter="url(#glow)"/>
+    <text x="48" y="34" font-size="14" letter-spacing="3" fill="#8A9BB5">// LATEST TRANSMISSIONS</text>
+    <text x="30" y="80" font-size="14" letter-spacing="2" fill="#8A9BB5">SYNC PENDING</text>
+    <text x="30" y="118" font-size="11" letter-spacing="1" fill="#8A9BB5">SYNC PENDING - FIRST RUN OF THE TELEMETRY ACTION UPDATES THIS</text>
+  </g>
+  <rect width="900" height="130" rx="10" fill="url(#scan)"/>
+</svg>

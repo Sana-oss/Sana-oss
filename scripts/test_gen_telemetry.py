@@ -145,9 +145,39 @@ class SvgTests(unittest.TestCase):
 
     def test_all_svgs_are_well_formed_xml(self):
         for user in (None, SAMPLE_USER):
-            for fn in (gt.telemetry_svg, gt.languages_svg, gt.activity_svg):
+            for fn in (gt.telemetry_svg, gt.languages_svg, gt.activity_svg, gt.recent_svg):
                 with self.subTest(user=bool(user), fn=fn.__name__):
                     ET.fromstring(fn(user, "Sana-oss"))
+
+    def test_query_requests_recent_repo_fields(self):
+        for field in ("name", "description", "pushedAt", "primaryLanguage{name}"):
+            self.assertIn(field, gt.QUERY)
+
+    def test_recent_repos_newest_first_without_profile_repo(self):
+        user = {"repositories": {"nodes": [
+            {"name": "old", "pushedAt": "2025-01-01T00:00:00Z"},
+            {"name": "Sana-oss", "pushedAt": "2026-12-01T00:00:00Z"},
+            {"name": "new", "pushedAt": "2026-06-01T00:00:00Z"},
+            {"name": "mid", "pushedAt": "2026-01-01T00:00:00Z"},
+            {"name": "older", "pushedAt": "2024-01-01T00:00:00Z"},
+            {"name": "oldest", "pushedAt": "2023-01-01T00:00:00Z"},
+        ]}}
+        self.assertEqual([r["name"] for r in gt.recent_repos(user, "sana-oss")],
+                         ["new", "mid", "old", "older"])
+
+    def test_recent_svg_renders_and_escapes(self):
+        user = {"repositories": {"nodes": [{
+            "name": "ZAD", "pushedAt": "2026-11-30T10:00:00Z", "stargazerCount": 4,
+            "primaryLanguage": {"name": "TypeScript"},
+            "description": "Tool <beta> & " + "x" * 200,
+        }]}}
+        svg = gt.recent_svg(user, "Sana-oss")
+        ET.fromstring(svg)
+        self.assertIn("&gt; ZAD", svg)
+        self.assertIn("TYPESCRIPT  |  4 STARS  |  PUSHED 2026-11-30", svg)
+        self.assertIn("&lt;beta&gt; &amp;", svg)
+        self.assertIn("...", svg)
+        self.assertIn("SYNC PENDING", gt.recent_svg(None, "Sana-oss"))
 
     def test_escapes_login_and_special_characters(self):
         svg = gt.telemetry_svg(None, '<script>"x"</script>')
@@ -298,7 +328,7 @@ class CliTests(unittest.TestCase):
             fetch.assert_called_once_with("cli-login", "cli-token")
             self.assertEqual(
                 sorted(os.listdir(out)),
-                ["activity.svg", "languages.svg", "telemetry.svg"],
+                ["activity.svg", "languages.svg", "recent.svg", "telemetry.svg"],
             )
             with open(os.path.join(out, "telemetry.svg"), encoding="utf-8") as f:
                 self.assertIn("cli-login", f.read())
