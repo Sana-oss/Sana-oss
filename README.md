@@ -60,6 +60,7 @@
 **FRAMEWORKS & PLATFORMS**<br />
 ![Supabase](https://img.shields.io/badge/Supabase-FF2BD6?style=flat-square&logo=supabase&logoColor=black)
 ![Vercel](https://img.shields.io/badge/Vercel-FF2BD6?style=flat-square&logo=vercel&logoColor=black)
+![n8n](https://img.shields.io/badge/n8n-FF2BD6?style=flat-square&logo=n8n&logoColor=black)
 ![GitHub](https://img.shields.io/badge/GitHub-FF2BD6?style=flat-square&logo=github&logoColor=black)
 ![Git](https://img.shields.io/badge/Git-FF2BD6?style=flat-square&logo=git&logoColor=black)
 
