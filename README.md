@@ -95,12 +95,12 @@
 | MISSION | DIFFICULTY | STATUS | REWARD |
 | :-- | :-- | :-- | :-- |
 | **Rakiza** ![Classified](https://img.shields.io/badge/CLASSIFIED-FF2BD6?style=flat-square&labelColor=0a0e17)<br /><sub>Smart construction platform (private repo)</sub> | `HIGH` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+500 XP` |
-| [**Corinthia Discrepancy Reporting Tool**](https://github.com/Sana-oss/corinthia-discrepancy)<br /><sub>Daily room discrepancy reporting for Corinthia Hotel Tripoli</sub> | `HIGH` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+500 XP` |
-| [**POS Mahal**](https://github.com/Sana-oss/POS-Mahal)<br /><sub>Point-of-sale system</sub> | `★★★☆☆` | ![Complete](https://img.shields.io/badge/COMPLETE-00FF41?style=flat-square&labelColor=0a0e17) | `+300 XP` |
-| [**Roster Craft Suite**](https://github.com/Sana-oss/Roster-Craft-Suite)<br /><sub>Weekly front office shift roster for hotel teams</sub> | `★★★☆☆` | ![Complete](https://img.shields.io/badge/COMPLETE-00FF41?style=flat-square&labelColor=0a0e17) | `+300 XP` |
 | [**ZAD**](https://github.com/Sana-oss/ZAD)<br /><sub>Islamic app</sub> | `★★☆☆☆` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+200 XP` |
+| [**Corinthia Discrepancy Reporting Tool**](https://github.com/Sana-oss/corinthia-discrepancy)<br /><sub>Daily room discrepancy reporting tool for Corinthia Hotel Tripoli — static HTML + Supab...</sub> | `HIGH` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+500 XP` |
 | [**Engineer Survey**](https://github.com/Sana-oss/engineer-survey)<br /><sub>Engineer review survey for a graduation project on residential construction in Libya</sub> | `★★☆☆☆` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+200 XP` |
-| [**Booking for Ramadan**](https://github.com/Sana-oss/Booking-for-Ramdan)<br /><sub>Iftar seat booking for Corinthia Hotel Tripoli, Arabic and English</sub> | `★★☆☆☆` | ![Complete](https://img.shields.io/badge/COMPLETE-00FF41?style=flat-square&labelColor=0a0e17) | `+200 XP` |
+| [**Roster Craft Suite**](https://github.com/Sana-oss/roster-craft-suite)<br /><sub>Weekly front office shift roster for hotel teams</sub> | `★★★☆☆` | ![Complete](https://img.shields.io/badge/COMPLETE-00FF41?style=flat-square&labelColor=0a0e17) | `+300 XP` |
+| [**Movie Recommendation Simulation**](https://github.com/Sana-oss/movie_recommendation_simulation)<br /><sub>Study project</sub> | `★☆☆☆☆` | ![Complete](https://img.shields.io/badge/COMPLETE-00FF41?style=flat-square&labelColor=0a0e17) | `+100 XP` |
+| [**GymManagementSystem**](https://github.com/Sana-oss/GymManagementSystem) | `★☆☆☆☆` | ![Complete](https://img.shields.io/badge/COMPLETE-00FF41?style=flat-square&labelColor=0a0e17) | `+100 XP` |
 
 <!-- MISSIONS:END -->
 
@@ -115,9 +115,9 @@
 | BADGE | UNLOCK CONDITION | STATUS |
 | :-- | :-- | :-- |
 | **First Boot** | Wrote your first line of code | ![Unlocked](https://img.shields.io/badge/UNLOCKED-00FF41?style=flat-square&labelColor=0a0e17) |
-| **Data Dump** | Shipped 3 projects: POS Mahal, Roster Craft Suite, Booking for Ramadan | ![Unlocked](https://img.shields.io/badge/UNLOCKED-00FF41?style=flat-square&labelColor=0a0e17) |
+| **Data Dump** | Shipped 3 projects: Roster Craft Suite, Movie Recommendation Simulation and GymManagementSystem | ![Unlocked](https://img.shields.io/badge/UNLOCKED-00FF41?style=flat-square&labelColor=0a0e17) |
 | **Ramadan Runner** | Built [Booking for Ramadan](https://github.com/Sana-oss/Booking-for-Ramdan) | ![Unlocked](https://img.shields.io/badge/UNLOCKED-00FF41?style=flat-square&labelColor=0a0e17) |
-| **Mission Control** | Running 4 active missions: Rakiza, Corinthia tool, ZAD and Engineer Survey | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) |
+| **Mission Control** | Running 4 active missions: Rakiza, ZAD, Corinthia Discrepancy Reporting Tool and Engineer Survey | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) |
 
 <!-- ACHIEVEMENTS:END -->
 
