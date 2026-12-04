@@ -85,6 +85,8 @@
 | [**ZAD**](https://github.com/Sana-oss/ZAD) | `★★☆☆☆` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+200 XP` |
 | [**Booking for Ramadan**](https://github.com/Sana-oss/Booking-for-Ramdan) | `★★☆☆☆` | ![Complete](https://img.shields.io/badge/COMPLETE-00FF41?style=flat-square&labelColor=0a0e17) | `+200 XP` |
 
+<img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/recent.svg" alt="Latest transmissions: my most recently updated public repositories, refreshed daily" width="100%" />
+
 <img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/divider.svg" alt="" width="100%" />
 
 ## `// ACHIEVEMENTS UNLOCKED`
@@ -102,13 +104,16 @@
 
 ## `// LIVE TELEMETRY`
 
-<img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/telemetry.svg" alt="Live telemetry: commits, merged pull requests, issues, stars, public repos and followers" width="100%" />
+<img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/telemetry.svg" alt="Live telemetry: commits, opened pull requests and issues in the last year, stars, public repos and followers" width="100%" />
 
 <img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/languages.svg" alt="Top languages by code size" width="100%" />
 
 <img src="https://streak-stats.demolab.com/?user=Sana-oss&hide_border=true&background=0a0e17&ring=00F2FF&fire=FF2BD6&currStreakLabel=00FF41&currStreakNum=E6F1FF&sideLabels=E6F1FF&sideNums=E6F1FF&dates=8A9BB5&border_radius=8" alt="Contribution streak for Sana-oss" />
 
-<!-- Contribution activity uses GitHub's native calendar; custom heatmap still generated in assets/activity.svg -->
+<img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/output/snake.svg" alt="Neon snake eating my contribution graph" width="100%" />
+
+<!-- Contribution activity uses GitHub's native calendar; custom heatmap still generated in assets/activity.svg.
+     The snake is rebuilt daily by the telemetry workflow and published to the "output" branch. -->
 
 <img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/divider.svg" alt="" width="100%" />
 

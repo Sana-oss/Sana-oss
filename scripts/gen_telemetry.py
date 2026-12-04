@@ -2,9 +2,10 @@
 """Generate self-hosted neon telemetry SVGs from the GitHub GraphQL API.
 
 Outputs (written to ../assets):
-  telemetry.svg  - stat tiles (commits, merged PRs, issues, stars, repos, followers)
+  telemetry.svg  - stat tiles (commits, opened PRs, issues, stars, repos, followers)
   languages.svg  - top languages by code size across public, non-fork repos
   activity.svg   - 52-week contribution heatmap
+  recent.svg     - the most recently pushed public repositories
 
 Env (used as defaults, overridable by flags):
   GH_TOKEN       - token for api.github.com (the Actions GITHUB_TOKEN is enough)
@@ -61,6 +62,11 @@ query($login:String!,$cursor:String){
       totalCount
       pageInfo{hasNextPage endCursor}
       nodes{
+        name
+        description
+        url
+        pushedAt
+        primaryLanguage{name}
         stargazerCount
         languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}
       }
@@ -177,15 +183,54 @@ def esc(s: object) -> str:
     return html.escape(str(s), quote=True)
 
 
+# Shared defs and motion for every generated panel. Animations run once on
+# load, are staggered with d1..d6, and switch off for reduced-motion users.
+DEFS = """  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/>
+    </linearGradient>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000" fill-opacity=".22"/>
+    </pattern>
+    <filter id="glow" x="-20%%" y="-60%%" width="140%%" height="220%%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <style>
+    .in { animation: in .7s cubic-bezier(.2,.8,.2,1) both; }
+    .grow { transform-box: fill-box; transform-origin: left center; animation: grow 1.4s cubic-bezier(.2,.8,.2,1) both; }
+    .pulse { animation: pulse 2s ease-in-out infinite; }
+    .d1 { animation-delay: .1s; } .d2 { animation-delay: .2s; } .d3 { animation-delay: .3s; }
+    .d4 { animation-delay: .4s; } .d5 { animation-delay: .5s; } .d6 { animation-delay: .6s; }
+    @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes pulse { 0%%, 100%% { opacity: 1; } 50%% { opacity: .3; } }
+    @media (prefers-reduced-motion: reduce) { .in, .grow, .pulse { animation: none; } }
+  </style>
+""" % (CYAN, MAGENTA)
+
+
 def wrap(w: int, h: int, title: str, desc: str, body: str) -> str:
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" '
         'role="img" aria-labelledby="t d">\n'
-        '  <title id="t">%s</title>\n  <desc id="d">%s</desc>\n'
+        '  <title id="t">%s</title>\n  <desc id="d">%s</desc>\n%s'
         '  <rect width="%d" height="%d" rx="10" fill="%s"/>\n'
         '  <rect x=".5" y=".5" width="%d" height="%d" rx="10" fill="none" stroke="#1d2a3d"/>\n'
-        "%s</svg>\n"
-    ) % (w, h, w, h, esc(title), esc(desc), w, h, BG, w - 1, h - 1, body)
+        '  <rect x="30" y="0" width="%d" height="2" fill="url(#edge)" filter="url(#glow)"/>\n'
+        "%s"
+        '  <rect width="%d" height="%d" rx="10" fill="url(#scan)"/>\n'
+        "</svg>\n"
+    ) % (w, h, w, h, esc(title), esc(desc), DEFS, w, h, BG, w - 1, h - 1, w - 60,
+         body, w, h)
+
+
+def header(text: str) -> str:
+    """Section label with a live status dot, shared by every panel."""
+    return ('    <circle class="pulse" cx="36" cy="29" r="4" fill="%s" filter="url(#glow)"/>\n'
+            '    <text x="48" y="34" font-size="14" letter-spacing="3" fill="%s">%s</text>\n'
+            % (GREEN, MUTED, esc(text)))
 
 
 STAMP_RE = re.compile(r"SYNCED \d{4}-\d{2}-\d{2} UTC|SYNC PENDING[^<]*")
@@ -216,23 +261,24 @@ def telemetry_svg(u: dict | None, login: str) -> str:
     else:
         values = ("--",) * len(TILES)
     vals = [(v, label, color) for v, (label, color) in zip(values, TILES)]
-    parts = ['  <g font-family="%s">\n' % FONT,
-             '    <text x="30" y="34" font-size="14" letter-spacing="3" fill="%s">// LIVE TELEMETRY</text>\n' % MUTED]
+    parts = ['  <g font-family="%s">\n' % FONT, header("// LIVE TELEMETRY")]
     for i, (v, label, color) in enumerate(vals):
         x = TILE_X0 + i * TILE_STEP
         cx = x + TILE_W // 2
         parts.append(
-            '    <rect x="%d" y="%d" width="%d" height="%d" rx="6" fill="%s"/>\n'
-            '    <rect x="%d" y="%d" width="%d" height="3" fill="%s"/>\n'
+            '    <g class="in d%d">\n'
+            '    <rect x="%d" y="%d" width="%d" height="%d" rx="6" fill="%s" stroke="%s" stroke-opacity=".25"/>\n'
+            '    <rect x="%d" y="%d" width="%d" height="3" fill="%s" filter="url(#glow)"/>\n'
             '    <text x="%d" y="%d" font-size="30" font-weight="700" text-anchor="middle" fill="%s">%s</text>\n'
             '    <text x="%d" y="%d" font-size="11" letter-spacing="1" text-anchor="middle" fill="%s">%s</text>\n'
-            % (x, TILE_Y, TILE_W, TILE_H, PANEL, x, TILE_Y, TILE_W, color,
+            '    </g>\n'
+            % (i + 1, x, TILE_Y, TILE_W, TILE_H, PANEL, color, x, TILE_Y, TILE_W, color,
                cx, TILE_VALUE_Y, TEXT, esc(v), cx, TILE_LABEL_Y, MUTED, esc(label))
         )
     parts.append('    <text x="30" y="%d" font-size="11" letter-spacing="1" fill="%s">%s</text>\n'
                  % (TILE_STAMP_Y, MUTED, esc(stamp(bool(u)))))
     parts.append("  </g>\n")
-    desc = "Stat tiles for %s: commits in the last year, merged pull requests, issues, stars, public repos, followers." % login
+    desc = "Stat tiles for %s: commits, opened pull requests and issues in the last year, stars, public repos, followers." % login
     return wrap(SVG_W, TELEMETRY_H, "Live telemetry", desc, "".join(parts))
 
 
@@ -248,8 +294,7 @@ def languages_svg(u: dict | None, login: str) -> str:
         top = sorted(totals.items(), key=lambda kv: -kv[1])[:5]
         rows = [(n, 100.0 * b / all_bytes) for n, b in top]
     h = LANG_TOP + max(len(rows), 1) * LANG_ROW_H + 28
-    parts = ['  <g font-family="%s" font-size="14" letter-spacing="2">\n' % FONT,
-             '    <text x="30" y="34" font-size="14" letter-spacing="3" fill="%s">// TOP LANGUAGES</text>\n' % MUTED]
+    parts = ['  <g font-family="%s" font-size="14" letter-spacing="2">\n' % FONT, header("// TOP LANGUAGES")]
     if not rows:
         parts.append('    <text x="30" y="80" fill="%s">SYNC PENDING</text>\n' % MUTED)
     for i, (name, pct) in enumerate(rows):
@@ -258,10 +303,10 @@ def languages_svg(u: dict | None, login: str) -> str:
         parts.append(
             '    <text x="30" y="%d" fill="%s">%s</text>\n'
             '    <rect x="%d" y="%d" width="%d" height="%d" fill="%s"/>\n'
-            '    <rect x="%d" y="%d" width="%.1f" height="%d" fill="%s"/>\n'
+            '    <rect class="grow d%d" x="%d" y="%d" width="%.1f" height="%d" fill="%s" filter="url(#glow)"/>\n'
             '    <text x="%d" y="%d" fill="%s">%.1f%%</text>\n'
             % (y + 14, TEXT, esc(name.upper()), LANG_X0, y, LANG_BAR_W, LANG_BAR_H, PANEL,
-               LANG_X0, y, LANG_BAR_W * pct / 100.0, LANG_BAR_H, c,
+               i + 1, LANG_X0, y, LANG_BAR_W * pct / 100.0, LANG_BAR_H, c,
                LANG_X0 + LANG_BAR_W + 20, y + 14, c, pct)
         )
     parts.append('    <text x="30" y="%d" font-size="11" letter-spacing="1" fill="%s">%s</text>\n' % (h - 12, MUTED, esc(stamp(bool(u)))))
@@ -293,8 +338,7 @@ def activity_svg(u: dict | None, login: str) -> str:
             return 0
         return min(4, 1 + int(3.999 * c / mx))
 
-    parts = ['  <g font-family="%s">\n' % FONT,
-             '    <text x="30" y="34" font-size="14" letter-spacing="3" fill="%s">// CONTRIBUTION ACTIVITY</text>\n' % MUTED]
+    parts = ['  <g font-family="%s">\n' % FONT, header("// CONTRIBUTION ACTIVITY")]
     if not weeks:
         weeks = [[0] * 7 for _ in range(52)]
     for wi, w in enumerate(weeks):
@@ -306,6 +350,67 @@ def activity_svg(u: dict | None, login: str) -> str:
     parts.append("  </g>\n")
     desc = "Heatmap of daily contributions by %s over the last year." % login
     return wrap(SVG_W, y0 + 7 * (cell + gap) + 34, "Contribution activity", desc, "".join(parts))
+
+
+RECENT_MAX = 4
+RECENT_ROW_H, RECENT_TOP = 52, 52
+DESC_MAX = 64
+NAME_MAX = 40
+
+
+def clip(text: str, limit: int) -> str:
+    text = " ".join(str(text).split())
+    return text if len(text) <= limit else text[: limit - 3].rstrip() + "..."
+
+
+def recent_repos(u: dict | None, login: str) -> list[dict]:
+    """Most recently pushed public repos, newest first, without this profile repo."""
+    if not u:
+        return []
+    repos = [r for r in u["repositories"]["nodes"]
+             if r.get("name") and r.get("pushedAt") and r["name"].lower() != login.lower()]
+    repos.sort(key=lambda r: r["pushedAt"], reverse=True)
+    return repos[:RECENT_MAX]
+
+
+def recent_svg(u: dict | None, login: str) -> str:
+    repos = recent_repos(u, login)
+    h = RECENT_TOP + max(len(repos), 1) * RECENT_ROW_H + 26
+    palette = [CYAN, MAGENTA, GREEN, AMBER]
+    parts = ['  <g font-family="%s">\n' % FONT, header("// LATEST TRANSMISSIONS")]
+    if not repos:
+        parts.append('    <text x="30" y="80" font-size="14" letter-spacing="2" fill="%s">SYNC PENDING</text>\n' % MUTED)
+    for i, r in enumerate(repos):
+        y = RECENT_TOP + i * RECENT_ROW_H
+        c = palette[i % len(palette)]
+        lang = (r.get("primaryLanguage") or {}).get("name") or "N/A"
+        meta = "%s  |  %s STARS  |  PUSHED %s" % (lang.upper(), r.get("stargazerCount", 0), r["pushedAt"][:10])
+        parts.append(
+            '    <g class="in d%d">\n'
+            '    <rect x="30" y="%d" width="%d" height="%d" rx="6" fill="%s"/>\n'
+            '    <rect x="30" y="%d" width="3" height="%d" fill="%s" filter="url(#glow)"/>\n'
+            '    <text x="46" y="%d" font-size="15" font-weight="700" letter-spacing="1" fill="%s">&gt; %s</text>\n'
+            '    <text x="%d" y="%d" font-size="11" letter-spacing="1" text-anchor="end" fill="%s">%s</text>\n'
+            '    <text x="46" y="%d" font-size="12" fill="%s">%s</text>\n'
+            '    </g>\n'
+            % (i + 1, y, SVG_W - 60, RECENT_ROW_H - 8, PANEL, y, RECENT_ROW_H - 8, c,
+               y + 18, c, esc(clip(r["name"], NAME_MAX)),
+               SVG_W - 44, y + 18, MUTED, esc(meta),
+               y + 35, TEXT, esc(clip(r.get("description") or "No description yet.", DESC_MAX)))
+        )
+    parts.append('    <text x="30" y="%d" font-size="11" letter-spacing="1" fill="%s">%s</text>\n'
+                 % (h - 12, MUTED, esc(stamp(bool(u)))))
+    parts.append("  </g>\n")
+    desc = "The most recently updated public repositories of %s." % login
+    return wrap(SVG_W, h, "Latest transmissions", desc, "".join(parts))
+
+
+OUTPUTS = (
+    ("telemetry.svg", telemetry_svg),
+    ("languages.svg", languages_svg),
+    ("activity.svg", activity_svg),
+    ("recent.svg", recent_svg),
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -340,7 +445,7 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as exc:
         die("could not create output directory %s: %s" % (args.out, exc))
     written = 0
-    for name, fn in (("telemetry.svg", telemetry_svg), ("languages.svg", languages_svg), ("activity.svg", activity_svg)):
+    for name, fn in OUTPUTS:
         path = os.path.join(args.out, name)
         rendered = fn(u, args.login)
         try:
@@ -359,7 +464,8 @@ def main(argv: list[str] | None = None) -> int:
             die("could not write %s: %s" % (name, exc))
         written += 1
     mode = "placeholder" if placeholder else "live data"
-    print("wrote %d of 3 SVGs (%s, %d unchanged)" % (written, mode, 3 - written))
+    print("wrote %d of %d SVGs (%s, %d unchanged)"
+          % (written, len(OUTPUTS), mode, len(OUTPUTS) - written))
     return 0
 
 

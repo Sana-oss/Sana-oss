@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" width="900" height="260" role="img" aria-labelledby="t d">
   <title id="t">Sanad Alrigee - Netrunner and full-stack developer</title>
-  <desc id="d">Neon cyberpunk banner with the name Sanad Alrigee, the role Full-Stack Dev, and an online status line.</desc>
+  <desc id="d">Neon cyberpunk banner with the name Sanad Alrigee, the role Netrunner and Full-Stack Dev, rotating taglines about shipping tools, the TypeScript, Supabase and Vercel stack, and active missions Corinthia and ZAD, plus an online status line.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#070a12"/>
@@ -36,13 +36,38 @@
     @keyframes sweep { from { transform: translateY(-12px); } to { transform: translateY(272px); } }
     .pulse { animation: pulse 2s ease-in-out infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+    .rot { opacity: 0; animation: rot 9s infinite; }
+    .r2 { animation-delay: 3s; } .r3 { animation-delay: 6s; }
+    @keyframes rot { 0% { opacity: 0; } 3%, 30% { opacity: 1; } 33%, 100% { opacity: 0; } }
+    .slice { animation: slice 5s steps(1) infinite; }
+    @keyframes slice {
+      0%, 88%, 100% { opacity: 0; transform: translateX(0); }
+      89% { opacity: .7; transform: translateX(-18px); }
+      92% { opacity: .5; transform: translateX(14px); }
+      95% { opacity: 0; }
+    }
+    .rain { animation: rain 7s linear infinite; }
+    .rn2 { animation-duration: 9s; animation-delay: -3s; } .rn3 { animation-duration: 11s; animation-delay: -6s; }
+    @keyframes rain { from { transform: translateY(-140px); } to { transform: translateY(260px); } }
+    .ticker { animation: ticker 1.6s steps(4) infinite; }
+    @keyframes ticker { 0% { opacity: 1; } 50% { opacity: .55; } }
     @media (prefers-reduced-motion: reduce) {
-      .blink, .glitch, .sweep, .pulse { animation: none; }
+      .blink, .glitch, .sweep, .pulse, .slice, .rain, .ticker { animation: none; }
+      .rot { animation: none; }
+      .r1 { opacity: 1; }
     }
   </style>
 
   <rect width="900" height="260" fill="url(#bg)"/>
   <rect width="900" height="260" fill="url(#grid)"/>
+
+  <!-- data rain on both edges -->
+  <g class="mono" font-size="11" fill="#00FF41" fill-opacity=".35">
+    <text class="rain" x="30" y="0"><tspan x="30" dy="0">1</tspan><tspan x="30" dy="13">0</tspan><tspan x="30" dy="13">F</tspan><tspan x="30" dy="13">7</tspan><tspan x="30" dy="13">A</tspan><tspan x="30" dy="13">0</tspan><tspan x="30" dy="13">3</tspan></text>
+    <text class="rain rn2" x="44" y="0"><tspan x="44" dy="0">E</tspan><tspan x="44" dy="13">9</tspan><tspan x="44" dy="13">1</tspan><tspan x="44" dy="13">C</tspan><tspan x="44" dy="13">0</tspan></text>
+    <text class="rain rn3" x="864" y="0" fill="#FF2BD6"><tspan x="864" dy="0">0</tspan><tspan x="864" dy="13">X</tspan><tspan x="864" dy="13">4</tspan><tspan x="864" dy="13">B</tspan><tspan x="864" dy="13">1</tspan><tspan x="864" dy="13">D</tspan></text>
+    <text class="rain" x="850" y="0" fill="#00F2FF"><tspan x="850" dy="0">7</tspan><tspan x="850" dy="13">F</tspan><tspan x="850" dy="13">0</tspan><tspan x="850" dy="13">2</tspan></text>
+  </g>
 
   <!-- corner brackets -->
   <g fill="none" stroke="#00F2FF" stroke-width="2" stroke-linecap="square">
@@ -54,7 +79,8 @@
 
   <!-- top status strip -->
   <g class="mono" font-size="13" letter-spacing="2">
-    <text x="64" y="38" fill="#8A9BB5">// NEURAL LINK v2.0</text>
+    <text x="64" y="38" fill="#8A9BB5">// NEURAL LINK v3.0</text>
+    <text class="ticker" x="300" y="38" fill="#FF2BD6" fill-opacity=".8">SIGNAL ▮▮▮▮▯</text>
     <circle class="pulse" cx="700" cy="33" r="5" fill="#00FF41" filter="url(#glow)"/>
     <text x="714" y="38" fill="#00FF41">ONLINE</text>
   </g>
@@ -65,11 +91,17 @@
     <text class="glitch" x="454" y="120" fill="#00F2FF" fill-opacity=".85" style="animation-delay:.05s">SANAD ALRIGEE</text>
     <text x="450" y="122" fill="#F4FAFF" filter="url(#glow)">SANAD ALRIGEE</text>
   </g>
+  <rect class="slice" x="180" y="98" width="540" height="7" fill="#00F2FF" fill-opacity=".5"/>
+  <rect class="slice" x="240" y="112" width="420" height="4" fill="#FF2BD6" fill-opacity=".6" style="animation-delay:.08s"/>
 
   <!-- subtitle -->
   <g class="mono" text-anchor="middle">
     <text x="450" y="168" font-size="20" letter-spacing="7" fill="#00F2FF">NETRUNNER / FULL-STACK DEV</text>
-    <text x="450" y="204" font-size="14" letter-spacing="3" fill="#8A9BB5">&gt; building tools that ship<tspan class="blink" fill="#00FF41">_</tspan></text>
+    <g font-size="14" letter-spacing="3" fill="#8A9BB5">
+      <text class="rot r1" x="450" y="204">&gt; building tools that ship<tspan class="blink" fill="#00FF41">_</tspan></text>
+      <text class="rot r2" x="450" y="204">&gt; stack: typescript + supabase + vercel<tspan class="blink" fill="#00FF41">_</tspan></text>
+      <text class="rot r3" x="450" y="204">&gt; active missions: corinthia // zad<tspan class="blink" fill="#00FF41">_</tspan></text>
+    </g>
   </g>
 
   <!-- bottom edge -->
