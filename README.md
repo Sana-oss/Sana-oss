@@ -50,7 +50,7 @@
 
 ## `// CURRENT FOCUS`
 
-<img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/focus.svg" alt="Current focus: building the Corinthia Discrepancy Reporting Tool and ZAD, learning n8n automation" width="100%" />
+<img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/focus.svg" alt="Current focus: building Rakiza, the Corinthia Discrepancy Reporting Tool and ZAD, learning n8n automation" width="100%" />
 
 <img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/divider.svg" alt="" width="100%" />
 
@@ -86,11 +86,13 @@
 
 | MISSION | DIFFICULTY | STATUS | REWARD |
 | :-- | :-- | :-- | :-- |
-| [**Corinthia Discrepancy Reporting Tool**](https://github.com/Sana-oss/Corinthia-discrepancy-reporting-tool) | `HIGH` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+500 XP` |
-| [**POS Mahal**](https://github.com/Sana-oss/POS-Mahal) | `★★★☆☆` | ![Complete](https://img.shields.io/badge/COMPLETE-00FF41?style=flat-square&labelColor=0a0e17) | `+300 XP` |
-| [**Roster Craft Suite**](https://github.com/Sana-oss/Roster-Craft-Suite) | `★★★☆☆` | ![Complete](https://img.shields.io/badge/COMPLETE-00FF41?style=flat-square&labelColor=0a0e17) | `+300 XP` |
-| [**ZAD**](https://github.com/Sana-oss/ZAD) | `★★☆☆☆` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+200 XP` |
-| [**Booking for Ramadan**](https://github.com/Sana-oss/Booking-for-Ramdan) | `★★☆☆☆` | ![Complete](https://img.shields.io/badge/COMPLETE-00FF41?style=flat-square&labelColor=0a0e17) | `+200 XP` |
+| **Rakiza** ![Classified](https://img.shields.io/badge/CLASSIFIED-FF2BD6?style=flat-square&labelColor=0a0e17)<br /><sub>Smart construction platform (private repo)</sub> | `HIGH` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+500 XP` |
+| [**Corinthia Discrepancy Reporting Tool**](https://github.com/Sana-oss/corinthia-discrepancy)<br /><sub>Daily room discrepancy reporting for Corinthia Hotel Tripoli</sub> | `HIGH` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+500 XP` |
+| [**POS Mahal**](https://github.com/Sana-oss/POS-Mahal)<br /><sub>Point-of-sale system</sub> | `★★★☆☆` | ![Complete](https://img.shields.io/badge/COMPLETE-00FF41?style=flat-square&labelColor=0a0e17) | `+300 XP` |
+| [**Roster Craft Suite**](https://github.com/Sana-oss/Roster-Craft-Suite)<br /><sub>Weekly front office shift roster for hotel teams</sub> | `★★★☆☆` | ![Complete](https://img.shields.io/badge/COMPLETE-00FF41?style=flat-square&labelColor=0a0e17) | `+300 XP` |
+| [**ZAD**](https://github.com/Sana-oss/ZAD)<br /><sub>Islamic app</sub> | `★★☆☆☆` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+200 XP` |
+| [**Engineer Survey**](https://github.com/Sana-oss/engineer-survey)<br /><sub>Engineer review survey for a graduation project on residential construction in Libya</sub> | `★★☆☆☆` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+200 XP` |
+| [**Booking for Ramadan**](https://github.com/Sana-oss/Booking-for-Ramdan)<br /><sub>Iftar seat booking for Corinthia Hotel Tripoli, Arabic and English</sub> | `★★☆☆☆` | ![Complete](https://img.shields.io/badge/COMPLETE-00FF41?style=flat-square&labelColor=0a0e17) | `+200 XP` |
 
 <img src="https://raw.githubusercontent.com/Sana-oss/Sana-oss/main/assets/recent.svg" alt="Latest transmissions: my most recently updated public repositories, refreshed daily" width="100%" />
 
@@ -103,7 +105,7 @@
 | **First Boot** | Wrote your first line of code | ![Unlocked](https://img.shields.io/badge/UNLOCKED-00FF41?style=flat-square&labelColor=0a0e17) |
 | **Data Dump** | Shipped 3 projects: POS Mahal, Roster Craft Suite, Booking for Ramadan | ![Unlocked](https://img.shields.io/badge/UNLOCKED-00FF41?style=flat-square&labelColor=0a0e17) |
 | **Ramadan Runner** | Built [Booking for Ramadan](https://github.com/Sana-oss/Booking-for-Ramdan) | ![Unlocked](https://img.shields.io/badge/UNLOCKED-00FF41?style=flat-square&labelColor=0a0e17) |
-| **Mission Control** | Running 2 active missions: Corinthia tool and ZAD | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) |
+| **Mission Control** | Running 4 active missions: Rakiza, Corinthia tool, ZAD and Engineer Survey | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) |
 
 > Commit, PR and issue counts are tracked live in **Live Telemetry** below, straight from GitHub.
 

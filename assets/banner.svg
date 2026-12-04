@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" width="900" height="260" role="img" aria-labelledby="t d">
   <title id="t">Sanad Alrigee - Netrunner and full-stack developer</title>
-  <desc id="d">Neon cyberpunk banner with the name Sanad Alrigee, the role Netrunner and Full-Stack Dev, rotating taglines about shipping tools, the TypeScript, Supabase, Vercel and n8n stack, and active missions Corinthia and ZAD, plus an online status line.</desc>
+  <desc id="d">Neon cyberpunk banner with the name Sanad Alrigee, the role Netrunner and Full-Stack Dev, rotating taglines about shipping tools, the TypeScript, Supabase, Vercel and n8n stack, and active missions Rakiza, Corinthia, ZAD and Engineer Survey, plus an online status line.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#070a12"/>
@@ -100,7 +100,7 @@
     <g font-size="14" letter-spacing="3" fill="#8A9BB5">
       <text class="rot r1" x="450" y="204">&gt; building tools that ship<tspan class="blink" fill="#00FF41">_</tspan></text>
       <text class="rot r2" x="450" y="204">&gt; stack: typescript + supabase + vercel + n8n<tspan class="blink" fill="#00FF41">_</tspan></text>
-      <text class="rot r3" x="450" y="204">&gt; active missions: corinthia // zad<tspan class="blink" fill="#00FF41">_</tspan></text>
+      <text class="rot r3" x="450" y="204">&gt; active missions: rakiza // corinthia // zad // survey<tspan class="blink" fill="#00FF41">_</tspan></text>
     </g>
   </g>
 
