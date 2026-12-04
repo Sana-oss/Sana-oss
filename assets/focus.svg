@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 328" width="900" height="328" role="img" aria-labelledby="t d">
   <title id="t">Current focus</title>
-  <desc id="d">Terminal panel. Building: Rakiza (smart construction, classified), Corinthia Discrepancy Reporting Tool and ZAD, both in progress. Learning: n8n automation, workflows, triggers and AI agent nodes.</desc>
+  <desc id="d">Terminal panel for Sana-oss. Building: Rakiza (classified), ZAD, Corinthia Discrepancy Reporting Tool. Learning: n8n automation.</desc>
   <defs>
     <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#00F2FF"/><stop offset="1" stop-color="#FF2BD6"/>
@@ -16,8 +16,6 @@
   <style>
     .mono { font-family: 'Courier New', ui-monospace, Menlo, Consolas, monospace; }
     .ln { opacity: 0; animation: ln .35s ease-out forwards; }
-    .l1 { animation-delay: .2s; } .l2 { animation-delay: .7s; } .l3 { animation-delay: 1.2s; }
-    .l4 { animation-delay: 1.5s; } .l5 { animation-delay: 1.8s; } .l6 { animation-delay: 2.3s; }
     @keyframes ln { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
     .blink { animation: blink 1s steps(2, start) infinite; }
     @keyframes blink { to { visibility: hidden; } }
@@ -30,12 +28,9 @@
       .blink, .pulse, .sync { animation: none; }
     }
   </style>
-
   <rect width="900" height="328" rx="10" fill="#0a0e17"/>
   <rect x=".5" y=".5" width="899" height="327" rx="10" fill="none" stroke="#1d2a3d"/>
   <rect x="30" y="0" width="840" height="2" fill="url(#edge)" filter="url(#glow)"/>
-
-  <!-- title bar -->
   <g class="mono">
     <circle cx="36" cy="29" r="4" fill="#FF2BD6"/>
     <circle cx="50" cy="29" r="4" fill="#FFB000"/>
@@ -44,45 +39,35 @@
     <text x="870" y="34" font-size="11" letter-spacing="2" text-anchor="end" fill="#8A9BB5">sanad@night-city:~</text>
   </g>
   <rect x="30" y="48" width="840" height="1" fill="#1d2a3d"/>
-
   <g class="mono" font-size="15" letter-spacing="1">
-    <!-- building -->
-    <text class="ln l1" x="36" y="80"><tspan fill="#00FF41">$</tspan><tspan fill="#E6F1FF"> cat ./building</tspan></text>
-
-    <g class="ln l2">
+    <text class="ln" style="animation-delay:0.20s" x="36" y="80"><tspan fill="#00FF41">$</tspan><tspan fill="#E6F1FF"> cat ./building</tspan></text>
+    <g class="ln" style="animation-delay:0.55s">
       <text x="56" y="110" fill="#E6F1FF">&gt; Rakiza <tspan font-size="12" fill="#8A9BB5">// smart construction</tspan></text>
       <rect x="620" y="97" width="250" height="18" rx="3" fill="#111a2a"/>
-      <svg x="620" y="97" width="250" height="18"><rect class="sync" x="0" y="0" width="110" height="18" fill="#FF2BD6" fill-opacity=".35" style="animation-delay:-1.8s"/></svg>
+      <svg x="620" y="97" width="250" height="18"><rect class="sync" x="0" y="0" width="110" height="18" fill="#FF2BD6" fill-opacity=".35" style="animation-delay:-0.6s"/></svg>
       <text x="745" y="111" font-size="11" letter-spacing="2" text-anchor="middle" fill="#FF2BD6">CLASSIFIED</text>
     </g>
-
-    <g class="ln l2">
-      <text x="56" y="138" fill="#00F2FF">&gt; Corinthia Discrepancy Reporting Tool</text>
+    <g class="ln" style="animation-delay:0.90s">
+      <text x="56" y="138" fill="#FF2BD6">&gt; ZAD <tspan font-size="12" fill="#8A9BB5">// typescript</tspan></text>
       <rect x="620" y="125" width="250" height="18" rx="3" fill="#111a2a"/>
-      <svg x="620" y="125" width="250" height="18"><rect class="sync" x="0" y="0" width="110" height="18" fill="#FFB000" fill-opacity=".35"/></svg>
+      <svg x="620" y="125" width="250" height="18"><rect class="sync" x="0" y="0" width="110" height="18" fill="#FFB000" fill-opacity=".35" style="animation-delay:-1.2s"/></svg>
       <text x="745" y="139" font-size="11" letter-spacing="2" text-anchor="middle" fill="#FFB000">IN PROGRESS</text>
     </g>
-
-    <g class="ln l3">
-      <text x="56" y="166" fill="#FF2BD6">&gt; ZAD</text>
+    <g class="ln" style="animation-delay:1.25s">
+      <text x="56" y="166" fill="#00FF41">&gt; Corinthia Discrepancy Reporting Tool <tspan font-size="12" fill="#8A9BB5">// html</tspan></text>
       <rect x="620" y="153" width="250" height="18" rx="3" fill="#111a2a"/>
-      <svg x="620" y="153" width="250" height="18"><rect class="sync" x="0" y="0" width="110" height="18" fill="#FFB000" fill-opacity=".35" style="animation-delay:-1.2s"/></svg>
+      <svg x="620" y="153" width="250" height="18"><rect class="sync" x="0" y="0" width="110" height="18" fill="#FFB000" fill-opacity=".35" style="animation-delay:-1.8s"/></svg>
       <text x="745" y="167" font-size="11" letter-spacing="2" text-anchor="middle" fill="#FFB000">IN PROGRESS</text>
     </g>
-
-    <!-- learning -->
-    <text class="ln l4" x="36" y="208"><tspan fill="#00FF41">$</tspan><tspan fill="#E6F1FF"> cat ./learning</tspan></text>
-    <g class="ln l5">
+    <text class="ln" style="animation-delay:1.60s" x="36" y="208"><tspan fill="#00FF41">$</tspan><tspan fill="#E6F1FF"> cat ./learning</tspan></text>
+    <g class="ln" style="animation-delay:1.95s">
       <text x="56" y="238" fill="#00FF41">&gt; n8n automation</text>
       <text x="260" y="238" font-size="13" fill="#8A9BB5">workflows // triggers // AI agent nodes</text>
       <rect x="620" y="225" width="250" height="18" rx="3" fill="#111a2a"/>
-      <svg x="620" y="225" width="250" height="18"><rect class="sync" x="0" y="0" width="110" height="18" fill="#00FF41" fill-opacity=".3" style="animation-delay:-.6s"/></svg>
+      <svg x="620" y="225" width="250" height="18"><rect class="sync" x="0" y="0" width="110" height="18" fill="#00FF41" fill-opacity=".35" style="animation-delay:-2.4s"/></svg>
       <text x="745" y="239" font-size="11" letter-spacing="2" text-anchor="middle" fill="#00FF41">LEVELING UP</text>
     </g>
-
-    <!-- prompt -->
-    <text class="ln l6" x="36" y="280"><tspan fill="#00FF41">$</tspan><tspan fill="#E6F1FF"> </tspan><tspan class="blink" fill="#00F2FF">_</tspan></text>
+    <text class="ln" style="animation-delay:2.30s" x="36" y="280"><tspan fill="#00FF41">$</tspan><tspan fill="#E6F1FF"> </tspan><tspan class="blink" fill="#00F2FF">_</tspan></text>
   </g>
-
   <rect width="900" height="328" rx="10" fill="url(#scan)"/>
 </svg>
