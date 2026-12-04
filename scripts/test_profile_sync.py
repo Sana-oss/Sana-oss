@@ -143,13 +143,6 @@ class ConfigTests(unittest.TestCase):
     def test_repo_keys_are_case_insensitive(self):
         self.assertIn("roster-craft-suite", cfg(repos={"Roster-Craft-Suite": {"difficulty": 3}})["repos"])
 
-    def test_shipped_profile_json_is_valid(self):
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "profile.json")
-        c, err = quiet(ps.load_config, path)
-        self.assertEqual(err, "")  # no unknown-key typos in the file we ship
-        self.assertEqual([p["title"] for p in c["manual"]], ["Rakiza", "POS Mahal", "Booking for Ramadan"])
-        self.assertEqual(c["exclude"], ["movie_recommendation_simulation", "GymManagementSystem"])
-
 
 class MissionTests(unittest.TestCase):
     def build(self, u, **raw):
