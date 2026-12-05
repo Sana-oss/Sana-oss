@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 328" width="900" height="328" role="img" aria-labelledby="t d">
   <title id="t">Current focus</title>
-  <desc id="d">Terminal panel for Sana-oss. Building: Rakiza (classified), ZAD, Corinthia Discrepancy Reporting Tool. Learning: n8n automation.</desc>
+  <desc id="d">Terminal panel for Sana-oss. Building: Rakiza (classified), Smart Construction, ZAD. Learning: n8n automation.</desc>
   <defs>
     <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#00F2FF"/><stop offset="1" stop-color="#FF2BD6"/>
@@ -48,13 +48,13 @@
       <text x="745" y="111" font-size="11" letter-spacing="2" text-anchor="middle" fill="#FF2BD6">CLASSIFIED</text>
     </g>
     <g class="ln" style="animation-delay:0.90s">
-      <text x="56" y="138" fill="#FF2BD6">&gt; ZAD <tspan font-size="12" fill="#8A9BB5">// typescript</tspan></text>
+      <text x="56" y="138" fill="#FF2BD6">&gt; Smart Construction <tspan font-size="12" fill="#8A9BB5">// typescript</tspan></text>
       <rect x="620" y="125" width="250" height="18" rx="3" fill="#111a2a"/>
       <svg x="620" y="125" width="250" height="18"><rect class="sync" x="0" y="0" width="110" height="18" fill="#FFB000" fill-opacity=".35" style="animation-delay:-1.2s"/></svg>
       <text x="745" y="139" font-size="11" letter-spacing="2" text-anchor="middle" fill="#FFB000">IN PROGRESS</text>
     </g>
     <g class="ln" style="animation-delay:1.25s">
-      <text x="56" y="166" fill="#00FF41">&gt; Corinthia Discrepancy Reporting Tool <tspan font-size="12" fill="#8A9BB5">// html</tspan></text>
+      <text x="56" y="166" fill="#00FF41">&gt; ZAD <tspan font-size="12" fill="#8A9BB5">// typescript</tspan></text>
       <rect x="620" y="153" width="250" height="18" rx="3" fill="#111a2a"/>
       <svg x="620" y="153" width="250" height="18"><rect class="sync" x="0" y="0" width="110" height="18" fill="#FFB000" fill-opacity=".35" style="animation-delay:-1.8s"/></svg>
       <text x="745" y="167" font-size="11" letter-spacing="2" text-anchor="middle" fill="#FFB000">IN PROGRESS</text>
