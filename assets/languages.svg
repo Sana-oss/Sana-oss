@@ -32,15 +32,15 @@
     <text x="48" y="34" font-size="14" letter-spacing="3" fill="#8A9BB5">// TOP LANGUAGES</text>
     <text x="30" y="70" fill="#E6F1FF">TYPESCRIPT</text>
     <rect x="210" y="56" width="480" height="18" fill="#111a2a"/>
-    <rect class="grow d1" x="210" y="56" width="277.8" height="18" fill="#00F2FF" filter="url(#glow)"/>
-    <text x="710" y="70" fill="#00F2FF">57.9%</text>
+    <rect class="grow d1" x="210" y="56" width="278.5" height="18" fill="#00F2FF" filter="url(#glow)"/>
+    <text x="710" y="70" fill="#00F2FF">58.0%</text>
     <text x="30" y="104" fill="#E6F1FF">HTML</text>
     <rect x="210" y="90" width="480" height="18" fill="#111a2a"/>
-    <rect class="grow d2" x="210" y="90" width="121.1" height="18" fill="#FF2BD6" filter="url(#glow)"/>
-    <text x="710" y="104" fill="#FF2BD6">25.2%</text>
+    <rect class="grow d2" x="210" y="90" width="120.3" height="18" fill="#FF2BD6" filter="url(#glow)"/>
+    <text x="710" y="104" fill="#FF2BD6">25.1%</text>
     <text x="30" y="138" fill="#E6F1FF">PLPGSQL</text>
     <rect x="210" y="124" width="480" height="18" fill="#111a2a"/>
-    <rect class="grow d3" x="210" y="124" width="57.0" height="18" fill="#00FF41" filter="url(#glow)"/>
+    <rect class="grow d3" x="210" y="124" width="57.3" height="18" fill="#00FF41" filter="url(#glow)"/>
     <text x="710" y="138" fill="#00FF41">11.9%</text>
     <text x="30" y="172" fill="#E6F1FF">JAVASCRIPT</text>
     <rect x="210" y="158" width="480" height="18" fill="#111a2a"/>
