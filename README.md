@@ -95,7 +95,7 @@
 | MISSION | DIFFICULTY | STATUS | REWARD |
 | :-- | :-- | :-- | :-- |
 | **Rakiza** ![Classified](https://img.shields.io/badge/CLASSIFIED-FF2BD6?style=flat-square&labelColor=0a0e17)<br /><sub>Smart construction platform (private repo)</sub> | `HIGH` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+500 XP` |
-| [**Smart Construction**](https://github.com/Sana-oss/smart-construction) | `HIGH` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+500 XP` |
+| [**Smart Construction**](https://github.com/Sana-oss/smart-construction)<br /><sub>ركيزة — مدير مشاريع البناء السكنية في ليبيا: ميزانية ومصروفات بالدينار، مواد وكميات،...</sub> | `HIGH` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+500 XP` |
 | [**ZAD**](https://github.com/Sana-oss/ZAD)<br /><sub>Islamic app</sub> | `★★☆☆☆` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+200 XP` |
 | [**Corinthia Discrepancy Reporting Tool**](https://github.com/Sana-oss/corinthia-discrepancy)<br /><sub>Daily room discrepancy reporting for Corinthia Hotel Tripoli</sub> | `HIGH` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+500 XP` |
 | [**Engineer Survey**](https://github.com/Sana-oss/engineer-survey)<br /><sub>Engineer review survey for a graduation project on residential construction in Libya</sub> | `★★☆☆☆` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+200 XP` |
