@@ -95,6 +95,7 @@
 | MISSION | DIFFICULTY | STATUS | REWARD |
 | :-- | :-- | :-- | :-- |
 | **Rakiza** ![Classified](https://img.shields.io/badge/CLASSIFIED-FF2BD6?style=flat-square&labelColor=0a0e17)<br /><sub>Smart construction platform (private repo)</sub> | `HIGH` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+500 XP` |
+| [**Emberfall**](https://github.com/Sana-oss/emberfall)<br /><sub>Emberfall - The Last Railway: a 3-chapter pixel-art action RPG built in Godot 4.8...</sub> | `★★★★☆` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+400 XP` |
 | [**ZAD**](https://github.com/Sana-oss/ZAD)<br /><sub>Islamic app</sub> | `★★☆☆☆` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+200 XP` |
 | [**Corinthia Discrepancy Reporting Tool**](https://github.com/Sana-oss/corinthia-discrepancy)<br /><sub>Daily room discrepancy reporting for Corinthia Hotel Tripoli</sub> | `HIGH` | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) | `+500 XP` |
 | [**Engineer Survey**](https://github.com/Sana-oss/engineer-survey)<br /><sub>Engineer review survey for a graduation project on residential construction in Libya</sub> | `★★☆☆☆` | ![Complete](https://img.shields.io/badge/COMPLETE-00FF41?style=flat-square&labelColor=0a0e17) | `+200 XP` |
@@ -117,7 +118,7 @@
 | **First Boot** | Wrote your first line of code | ![Unlocked](https://img.shields.io/badge/UNLOCKED-00FF41?style=flat-square&labelColor=0a0e17) |
 | **Data Dump** | Shipped 4 projects: Engineer Survey, Roster Craft Suite, POS Mahal and Booking for Ramadan | ![Unlocked](https://img.shields.io/badge/UNLOCKED-00FF41?style=flat-square&labelColor=0a0e17) |
 | **Ramadan Runner** | Built [Booking for Ramadan](https://github.com/Sana-oss/Booking-for-Ramdan) | ![Unlocked](https://img.shields.io/badge/UNLOCKED-00FF41?style=flat-square&labelColor=0a0e17) |
-| **Mission Control** | Running 3 active missions: Rakiza, ZAD and Corinthia Discrepancy Reporting Tool | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) |
+| **Mission Control** | Running 4 active missions: Rakiza, Emberfall, ZAD and Corinthia Discrepancy Reporting Tool | ![In progress](https://img.shields.io/badge/IN%20PROGRESS-FFB000?style=flat-square&labelColor=0a0e17) |
 
 <!-- ACHIEVEMENTS:END -->
 
